@@ -18,14 +18,35 @@
  <nav class="eld-tabs" role="tablist" aria-orientation="vertical" aria-label="{{localize 'ELD.tabs.navigation'}}">{{#each tabs}}<button type="button" role="tab" data-eld-tab="{{key}}" class="{{#if active}}active{{/if}}" aria-selected="{{#if active}}true{{else}}false{{/if}}" title="{{label}}"><i class="fa-solid {{icon}}" aria-hidden="true"></i><span>{{label}}</span></button>{{/each}}</nav>
  <main class="eld-body">
  <section data-panel="stats" {{#unless statsActive}}hidden{{/unless}}>
-  {{#if pc}}{{#if s.creation}}<div class="eld-callout"><strong>{{localize 'ELD.actions.creation'}}</strong><span>{{localize 'ELD.labels.remaining'}}: {{creation.attributes}} / {{creation.skills}}</span><button type="button" data-eld="complete">{{localize 'ELD.actions.complete'}}</button></div>{{/if}}{{/if}}
+  {{#if pc}}
+  <section class="eld-progression" aria-label="{{localize 'ELD.progress.title'}}">
+   <header><div><h3>{{localize 'ELD.progress.title'}}</h3><span>{{#if creating}}{{localize 'ELD.actions.creation'}}{{else}}{{localize 'ELD.progress.advancement'}}{{/if}} · {{initialAge}}</span></div>{{#if creating}}<button type="button" data-eld="autoAllocate"><i class="fa-solid fa-wand-magic-sparkles"></i> {{localize 'ELD.progress.auto'}}</button>{{/if}}</header>
+   {{#if creating}}<div class="eld-creation-choices">
+    <label>{{localize 'ELD.labels.ageGroup'}}<select name="system.ageGroup">{{#each ageOptions}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+    <label>{{localize 'ELD.labels.keyAttribute'}}<select name="system.keyAttribute">{{#each attrOptions}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+    <label>{{localize 'ELD.labels.keySkill'}}<select name="system.keySkill">{{#each skillOptions}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+   </div>{{else}}<div class="eld-key-summary"><span><i class="fa-solid fa-star"></i> {{localize 'ELD.labels.keyAttribute'}}: <b>{{keyAttrLabel}}</b></span><span><i class="fa-solid fa-star"></i> {{localize 'ELD.labels.keySkill'}}: <b>{{keySkillLabel}}</b></span></div>{{/if}}
+   <div class="eld-progress-grid">
+   {{#each progressionCards}}
+    <article class="eld-progress-card {{tone}} {{#if over}}over{{/if}} {{#if complete}}complete{{/if}}">
+     <div class="eld-progress-title"><strong>{{label}}</strong><span>{{localize 'ELD.progress.initial'}} <b>{{budget}}</b></span></div>
+     <div class="eld-progress-values"><div><strong>{{total}}</strong><small>{{localize 'ELD.progress.distributed'}}</small></div><div><strong>{{#if ../creating}}{{remaining}}{{else}}{{deltaText}}{{/if}}</strong><small>{{#if ../creating}}{{localize 'ELD.progress.remaining'}}{{else}}{{localize 'ELD.progress.netChange'}}{{/if}}</small></div></div>
+     <div class="eld-progress-meter" role="meter" aria-valuemin="0" aria-valuemax="{{budget}}" aria-valuenow="{{meterValue}}" aria-label="{{label}}"><span style="width:{{pct}}%"></span></div>
+    </article>
+   {{/each}}
+   </div>
+   {{#if creating}}<footer class="eld-progress-footer"><span class="{{#unless progress.valid}}eld-progress-pending{{/unless}}">{{#if progress.valid}}<i class="fa-solid fa-check-circle"></i> {{localize 'ELD.progress.valid'}}{{else}}<i class="fa-solid fa-circle-exclamation"></i> {{localize 'ELD.progress.pending'}}{{#if invalidAllocation}} · {{invalidAllocation}}{{/if}}{{/if}}</span><button type="button" data-eld="complete">{{localize 'ELD.actions.complete'}}</button></footer>{{else}}
+    <div class="eld-xp-summary"><label>{{localize 'ELD.progress.availableXP'}}<input type="number" name="system.xp" min="0" value="{{s.xp}}"></label><div><small>{{localize 'ELD.progress.recordedXP'}}</small><strong>{{progress.xpSpentTotal}}</strong></div><div><small>{{localize 'ELD.progress.talentsTotal'}}</small><strong>{{progress.talents}}</strong></div></div>
+    <div class="eld-xp-breakdown">{{#each recordedXP}}<span>{{name}} <b>{{value}}</b></span>{{/each}}</div>{{#if progress.legacy}}<small class="eld-progress-legacy">{{localize 'ELD.progress.legacy'}}</small>{{/if}}
+   {{/if}}
+  </section>{{/if}}
   <div class="eld-attribute-scroll"><div class="eld-stat-grid {{#if creature}}eld-stat-grid-creature{{else}}eld-stat-grid-human{{/if}}">{{#each attributes}}
-   <article class="eld-stat"><div class="eld-stat-heading"><button type="button" class="eld-stat-title" data-eld="roll" data-key="{{key}}"><i class="fa-solid fa-dice-d6"></i> {{label}}</button><input name="system.attributes.{{key}}" type="number" min="0" max="{{max}}" value="{{value}}" aria-label="{{label}}"></div>
-   {{#each skills}}<div class="eld-skill"><button type="button" data-eld="roll" data-key="{{key}}"><i class="fa-solid fa-dice-d6"></i><span>{{label}}</span></button><input name="system.skills.{{key}}" type="number" value="{{value}}" min="0" max="6" aria-label="{{label}}">
-    {{#if ../../pc}}{{#unless ../../s.creation}}<button type="button" data-eld="xpSkill" data-key="{{key}}" class="eld-xp" title="{{localize 'ELD.labels.xp'}}">+</button>{{/unless}}{{/if}}</div>{{/each}}</article>
+   <article class="eld-stat {{#if keyAttribute}}eld-key-stat{{/if}}"><div class="eld-stat-heading"><button type="button" class="eld-stat-title" data-eld="roll" data-key="{{key}}"><i class="fa-solid fa-dice-d6"></i> {{label}}{{#if keyAttribute}} <i class="fa-solid fa-star eld-key-star" title="{{localize 'ELD.labels.keyAttribute'}}"></i>{{/if}}</button><input name="system.attributes.{{key}}" type="number" min="{{min}}" max="{{max}}" value="{{value}}" aria-label="{{label}}">{{#if ../human}}<small class="eld-skill-subtotal">{{localize 'ELD.progress.skillSubtotal'}}: <b>{{subtotal}}</b></small>{{/if}}</div>
+   {{#each skills}}<div class="eld-skill {{#if keySkill}}eld-key-skill{{/if}}"><button type="button" data-eld="roll" data-key="{{key}}"><i class="fa-solid fa-dice-d6"></i><span>{{label}}{{#if keySkill}} <i class="fa-solid fa-star eld-key-star" title="{{localize 'ELD.labels.keySkill'}}"></i>{{/if}}</span></button><input name="system.skills.{{key}}" type="number" value="{{value}}" min="0" max="{{max}}" aria-label="{{label}}">
+    {{#if canAdvance}}<button type="button" data-eld="xpSkill" data-key="{{key}}" class="eld-xp" title="{{xpCost}} XP">+</button>{{/if}}</div>{{/each}}</article>
   {{/each}}</div></div>
   {{#if fixedStats}}<div class="eld-grid2"><label>{{localize 'ELD.labels.bodyMax'}}<input name="system.body.max" type="number" value="{{s.body.max}}" min="1"></label>{{#if creature}}<label>{{localize 'ELD.labels.horrorDifficulty'}}<input name="system.horrorDifficulty" type="number" value="{{s.horrorDifficulty}}"></label>{{else}}<label>{{localize 'ELD.labels.mindMax'}}<input name="system.mind.max" type="number" min="1" value="{{s.mind.max}}"></label>{{/if}}</div>{{/if}}
-  {{#if pc}}<div class="eld-strip"><label>XP<input name="system.xp" type="number" min="0" value="{{s.xp}}"></label></div>{{/if}}
+
  </section>
  {{#each groups}}
  <section data-panel="{{key}}" {{#unless active}}hidden{{/unless}}>
@@ -36,8 +57,8 @@
   </div>
   {{/if}}
   {{#if identity}}<div class="eld-strip"><h3>{{localize 'ELD.tabs.identity'}}</h3>
-   <div class="eld-grid2"><label>{{localize 'ELD.labels.age'}}<input type="number" name="system.age" value="{{../s.age}}"></label><label>{{localize 'ELD.labels.ageGroup'}}<select name="system.ageGroup">{{#each ../ageOptions}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-   <label>{{localize 'ELD.labels.keyAttribute'}}<select name="system.keyAttribute">{{#each ../attrOptions}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label><label>{{localize 'ELD.labels.keySkill'}}<select name="system.keySkill">{{#each ../skillOptions}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label></div>
+   <div class="eld-grid2"><label>{{localize 'ELD.labels.age'}}<input type="number" name="system.age" min="{{#if ../pc}}16{{else}}0{{/if}}" max="150" value="{{../s.age}}"></label>{{#unless ../pc}}<label>{{localize 'ELD.labels.ageGroup'}}<select name="system.ageGroup">{{#each ../ageOptions}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+   <label>{{localize 'ELD.labels.keyAttribute'}}<select name="system.keyAttribute">{{#each ../attrOptions}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label><label>{{localize 'ELD.labels.keySkill'}}<select name="system.keySkill">{{#each ../skillOptions}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/unless}}</div>
    <label>{{localize 'ELD.labels.appearance'}}<textarea name="system.appearance" rows="3">{{../s.appearance}}</textarea></label>
    <label>{{localize 'ELD.labels.motivation'}}<textarea name="system.motivation" rows="3">{{../s.motivation}}</textarea></label><button type="button" data-eld="motivation" {{#if ../s.usedMotivation}}disabled{{/if}}>{{localize 'ELD.actions.motivation'}}</button>
    <label>{{localize 'ELD.labels.darkness'}}<textarea name="system.darkness" rows="3">{{../s.darkness}}</textarea></label>
@@ -54,7 +75,7 @@
    <label>{{localize 'ELD.labels.fearText'}}<input name="system.fearText" value="{{../s.fearText}}"></label><div class="eld-grid2"><label><input type="checkbox" name="system.dying" {{#if ../s.dying}}checked{{/if}}> {{localize 'ELD.labels.dying'}}</label><label><input type="checkbox" name="system.dead" {{#if ../s.dead}}checked{{/if}}> {{localize 'ELD.labels.dead'}}</label></div>
   </div>{{/if}}
   {{#if notes}}<div class="eld-strip"><label>{{localize 'ELD.tabs.notes'}}<textarea name="system.notes" rows="15">{{../s.notes}}</textarea></label></div>{{/if}}
-  {{#if (eq key "talents")}}{{#if ../pc}}<div class="eld-toolbar inner"><button type="button" data-eld="xpTalent">{{localize 'ELD.actions.xpTalent'}}</button></div>{{/if}}{{/if}}
+  {{#if (eq key "talents")}}{{#if ../pc}}{{#unless ../creating}}<div class="eld-toolbar inner"><button type="button" data-eld="xpTalent">{{localize 'ELD.actions.xpTalent'}}</button></div>{{/unless}}{{/if}}{{/if}}
   {{#each groups}}<div class="eld-items"><header><h3><i class="fa-solid {{icon}}"></i> {{label}}</h3><button type="button" data-eld="addItem" data-key="{{type}}" {{#if (eq ../key "doom")}}data-doom="1"{{/if}}><i class="fa-solid fa-plus"></i> {{localize 'ELD.actions.new'}}</button></header>
    {{#each items}}<div class="eld-item-row" data-item-id="{{id}}" draggable="true"><img src="{{img}}" alt=""><div class="eld-item-name"><button type="button" data-eld="itemEdit" data-item-id="{{id}}" title="{{description}}">{{name}}</button><small>{{details}}{{#if showSupply}} · {{localize 'ELD.labels.supply'}} {{system.supply}}{{/if}}{{#if showDoom}} · Doom {{system.doom}}{{/if}}</small></div>
    <div class="eld-item-actions">

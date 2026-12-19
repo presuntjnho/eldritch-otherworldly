@@ -2,7 +2,7 @@
 // functional annotations. The published descriptions, illustrations and adventure are not included.
 import {magicMetadata} from "./magic.mjs";
 import {TALENT_DETAILS,GEAR_DETAILS,SERVICE_DETAILS,CONTACT_DETAILS,FEAR_DETAILS,INJURY_DETAILS,TRAUMA_DETAILS,GIFT_DETAILS,EFFECT_DETAILS,ARTIFACT_POWERS,ARTIFACT_CURSES,ARTIFACT_LIMITS,ADVERSARY_PT} from "./catalog-details.mjs";
-import {ID, d66values, tableEntry} from "./rules.mjs";
+import {ID, ATTRS, SKILLS, d66values, tableEntry} from "./rules.mjs";
 const entry=(type,en,pt,p,system={})=>({type,en,pt,system:{...system,reference:system.reference??"Core Rules v1.2 · p. "+p}});
 const split=s=>s.split("|");
 const textRows=(s)=>s.trim().split("\n").map(split);
@@ -115,39 +115,39 @@ Writer|Escritor
 `).map(([en,pt],i)=>entry("contact",en,pt,33,{localizedDescription:CONTACT_DETAILS[i]}));
 const talents=textRows(`
 Acrobatic|Acrobático|acrobatic|2|mobility|0
-Agile|Ágil|agile|0||0
+Agile|Ágil|agile|0|agility|0
 Ancient linguist|Linguista antigo|ancientLinguist|2|learning|0
 Artist|Artista|artist|0||0
 Astrologer|Astrólogo|astrologer|2|learning observation|0
 Athletic|Atlético|athletic|2|strength mobility|1
 Battle hardened|Veterano de combate|battleHardened|0||0
 Burglary|Arrombamento|burglary|2|agility|0
-Clever|Astuto|clever|0||0
+Clever|Astuto|clever|0|wits|0
 Defensive|Defensivo|defensive|1|defense|0
 Eldritch favor|Favor sobrenatural|eldritchFavour|0||0
-Eldritch lore|Saber sobrenatural|eldritchLore|0||0
-Empathetic|Empático|empathetic|0||0
-Engineer|Engenheiro|engineer|0||0
+Eldritch lore|Saber sobrenatural|eldritchLore|0|learning|0
+Empathetic|Empático|empathetic|0|empathy|0
+Engineer|Engenheiro|engineer|0|machinery|0
 Entertainer|Artista performático|entertainer|0||0
 Escape artist|Escapista|escapeArtist|2|mobility|0
 Esoteric studies|Estudos esotéricos|esotericStudies|2|wits will|1
-Faith|Fé|faith|0||1
-Fight or flight|Luta ou fuga|fightOrFlight|0||1
+Faith|Fé|faith|0|horror|1
+Fight or flight|Luta ou fuga|fightOrFlight|0|fight shoot mobility will|1
 Fleet of foot|Pés ligeiros|fleetOfFoot|0||0
 Forbidden knowledge|Conhecimento proibido|forbiddenKnowledge|3|wits|1
 Hardened|Calejado|hardened|0||0
-Healer|Curandeiro|healer|0||0
+Healer|Curandeiro|healer|0|medicine|0
 Herbalist|Herbalista|herbalist|0||0
 Hidden reserves|Reservas ocultas|hiddenReserves|2|agility will|1
 Historian|Historiador|historian|2|learning|0
-Intimidate|Intimidação|intimidate|0||0
+Intimidate|Intimidação|intimidate|0|influence|0
 Languages|Idiomas|languages|2|learning|0
-Lucky|Sortudo|lucky|0||0
+Lucky|Sortudo|lucky|0|luck|0
 Magick|Magia|magick|0||0
 Magical affinity|Afinidade mágica|magicalAffinity|1|spell|0
 Magical fortitude|Fortitude mágica|magicalFortitude|1|will|0
-Marksman|Atirador|marksman|0||0
-Martial artist|Artista marcial|martialArtist|0||0
+Marksman|Atirador|marksman|0|shoot|0
+Martial artist|Artista marcial|martialArtist|0|fight force|0
 Mechanic|Mecânico|mechanic|2|machinery|0
 Medic|Socorrista|medic|2|medicine|1
 Medium|Médium|medium|0|will|0
@@ -163,14 +163,14 @@ Scholar|Erudito|scholar|2|learning|0
 Scientist|Cientista|scientist|2|learning|0
 Silver tongued|Língua de prata|silverTongued|1|influence wealth|0
 Sixth sense|Sexto sentido|sixthSense|0|insight|0
-Strong|Forte|strong|0||0
+Strong|Forte|strong|0|strength|0
 Strong mind|Mente forte|strongMind|0||0
-Tactician|Estrategista|tactician|0||0
+Tactician|Estrategista|tactician|0|shoot|0
 Tough as nails|Casca-grossa|toughAsNails|2|fight|0
 Tough body|Corpo resistente|toughBody|0||0
 Tracker|Rastreador|tracker|1|observation|0
 Weapon training|Treino com armas|weaponTraining|1|fight shoot|0
-`).map(([en,pt,key,b,scope,once],i)=>entry("talent",en,pt,i<29?6:7,{key,perSession:once==="1",bonus:+b,modifierScope:scope,localizedDescription:TALENT_DETAILS[i]}));
+`).map(([en,pt,key,b,scope,once],i)=>entry("talent",en,pt,i<29?6:7,{key,perSession:once==="1",bonus:+b,modifierScope:scope,skill:({faith:"will",resolve:"will"})[key]??(Object.hasOwn(SKILLS,scope)?scope:""),castingAttribute:({engineer:"wits",healer:"empathy",intimidate:"strength",martialArtist:"agility",faith:"empathy",resolve:"empathy"})[key]??(Object.hasOwn(ATTRS,scope)?scope:SKILLS[scope]||""),localizedDescription:TALENT_DETAILS[i]}));
 const magicRows=textRows(`
 Abjure magic|Abjurar magia|0|0|0|0|0
 Alchemical transmutation|Transmutação alquímica|0|0|0|0|0

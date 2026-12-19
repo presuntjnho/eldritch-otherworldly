@@ -1,4 +1,5 @@
 import {ATTRS,SKILLS,initialBudget,creationCheck,capitalFor,stats} from "./rules.mjs";
+import {initialProgression} from "./progression.mjs";
 
 // At age 50 keep the existing adult bracket; 51+ is elder, matching the localized sheet.
 export function ageCategory(age){
@@ -36,6 +37,7 @@ export function investigatorData({name,age,ageGroup,keyAttribute,keySkill,wealth
  if(!String(name??"").trim()||ageCategory(age)!==ageGroup||!Number.isInteger(wealth)||wealth<1||wealth>12||!allocationCheck(attributes,skills,ageGroup,keyAttribute,keySkill).valid)throw new Error("Invalid investigator creation data");
  if(!Array.isArray(items)||items.filter(i=>i.type==="talent").length!==1||items.filter(i=>i.type==="contact").length!==1)throw new Error("Investigator requires one talent and one contact");
  const system={age,ageGroup,keyAttribute,keySkill,wealth,wealthPeak:wealth,capital:capitalFor(wealth),attributes,skills,background,appearance,motivation,darkness,memento,contact:"",creation:false,luck:6,focus:0,xp:0,body:{permanent:0},mind:{permanent:0}};
+ system.progression=initialProgression(system);
  const maximum=stats(system,items);
  system.body={value:maximum.body,max:maximum.body,permanent:0};
  system.mind={value:maximum.mind,max:maximum.mind,permanent:0};

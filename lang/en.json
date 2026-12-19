@@ -474,6 +474,33 @@
       "noFocusRecipient": "No eligible investigator under your control needs Focus.",
       "focusRecipient": "Grant Focus to",
       "targetChoice": "Effect target"
+    },
+    "progress": {
+      "title": "Allocation and advancement",
+      "advancement": "XP advancement",
+      "attributes": "Attribute points",
+      "skills": "Skill points",
+      "initial": "Initial budget",
+      "distributed": "Current points",
+      "remaining": "Remaining",
+      "netChange": "Change from starting budget",
+      "auto": "Allocate automatically",
+      "autoConfirm": "Apply a complete suggested allocation, replacing the current points?",
+      "valid": "Valid allocation",
+      "pending": "Check remaining points and individual limits",
+      "availableXP": "Available XP",
+      "recordedXP": "Recorded XP spent",
+      "talentsTotal": "Talents",
+      "legacy": "Character predates this version: recorded XP counts only purchases made after this update.",
+      "skillSubtotal": "Skill points",
+      "linkedAttribute": "Associated attribute",
+      "customTalentHelp": "Custom talent: define its effect with the GM.",
+      "xp": {
+        "skills": "Skills",
+        "talents": "Talents",
+        "recovery": "Recovery",
+        "wealth": "Wealth"
+      }
     }
   },
   "TYPES": {

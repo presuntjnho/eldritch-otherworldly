@@ -190,3 +190,45 @@
 .eld-magic-profile input[readonly]{opacity:1;color:#e6e3ba;background:#151e2c;border-color:#69766c;cursor:default}
 .eld-magic-summary{border-top:1px solid #52615b;border-bottom:1px solid #52615b;padding:6px 0;margin:8px 0}
 .eld-magic-summary p{margin:4px 0}
+
+/* Permanent allocation and XP overview; compact in narrow sheets and wizard dialogs. */
+.eld-progression{border:1px solid #677b70;border-radius:8px;padding:12px;background:linear-gradient(140deg,#202e34,#1b2534 68%);margin-bottom:14px}
+.eld-progression>header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px;flex-wrap:wrap}
+.eld-progression>header h3{font-family:var(--eld-head);font-size:20px;color:#f0e2c2;margin:0 0 4px;border:0}
+.eld-progression>header span,.eld-key-summary,.eld-progress-legacy{color:#bdc8b9;font-size:11px}
+.eld-creation-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.eld-key-summary{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:10px}
+.eld-key-summary i,.eld-key-star{color:#d8b976!important}
+.eld-progress-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.eld-progress-card{border:1px solid #566d77;background:#152130;border-radius:6px;padding:9px 11px;min-width:0;color:#e9e6d0}
+.eld-progress-card.skills{border-color:#746a8e;background:#22263a}
+.eld-progress-card.over{border-color:#d78e77}.eld-progress-card.complete{border-color:#9fc5a5}
+.eld-progress-title,.eld-progress-values{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.eld-progress-title{font-size:12px;flex-wrap:wrap;line-height:1.2}
+.eld-progress-title span{font-size:11px;color:#bac7c6}
+.eld-progress-title>strong{font-size:14px;color:#e5dcc2}
+.eld-progress-values{margin:8px 0;align-items:end}
+.eld-progress-values>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.eld-progress-values>div:last-child{text-align:right}
+.eld-progress-values strong{font-size:25px;line-height:1;color:#cce5c0;font-variant-numeric:tabular-nums;font-weight:600}
+.eld-progress-card.skills .eld-progress-values strong{color:#d9c3e6}.eld-progress-card.over .eld-progress-values>div:last-child strong{color:#ffae97}
+.eld-progress-values small{color:#c3c8ce;font-size:10px;overflow-wrap:anywhere}
+.eld-progress-meter{height:7px;border-radius:6px;background:#0c1420;overflow:hidden;border:1px solid #4e6069}
+.eld-progress-meter span{display:block;height:100%;background:linear-gradient(90deg,#61947c,#bdd2a5);border-radius:6px;transition:width .18s}
+.eld-progress-card.skills .eld-progress-meter span{background:linear-gradient(90deg,#7a769f,#d5bcdf)}
+.eld-progress-card.over .eld-progress-meter span{background:#c98471}
+.eld-progress-footer{margin-top:9px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:#b9d5b9;font-size:11px}
+.eld-progress-pending{color:#e3bd97}
+.eld-progress-footer button{background:#34544e;border-color:#829e88}
+.eld-xp-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}
+.eld-xp-summary>div,.eld-xp-summary>label{border:1px solid #4d5e6e;border-radius:5px;padding:6px 8px;background:#15202c;display:flex;flex-direction:column;justify-content:center;gap:4px;color:#c4cbd1;font-size:11px}
+.eld-xp-summary>div strong{font-size:22px;color:#eedcb4;font-variant-numeric:tabular-nums}
+.eld-xp-summary input{width:100%;font-weight:700}
+.eld-xp-breakdown{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 2px;color:#c6d1c9;font-size:11px}
+.eld-xp-breakdown b{color:#f0dfb9}.eld-progress-legacy{display:block;margin-top:7px;font-style:italic}
+.eld-skill-subtotal{font-size:10px;color:#b8c6c7;text-align:center}
+.eld-stat.eld-key-stat{border-color:#af9b67}.eld-key-skill{background:#323a3e;border-radius:4px}
+.eld-attribute-scroll .eld-skill i.eld-key-star{display:inline-block;font-size:9px}
+.eld-linked-attribute,.eld-talent-preview{padding:8px 10px;margin:7px 0;color:#d4e1c6;background:#263a3a;border-left:3px solid #91b18e;border-radius:4px;font-size:12px;line-height:1.35}
+.eld-creator-budget .eld-progress-grid{text-align:left}
+@container eldsheet (max-width:660px){.eld-creation-choices{grid-template-columns:1fr}.eld-progress-values strong{font-size:20px}.eld-progression{padding:8px}}

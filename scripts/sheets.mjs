@@ -5,6 +5,9 @@ import {changeTable,state as tableState} from "./gm.mjs";
 const {api,sheets}=foundry.applications;
 import {wireNumericControls} from "./numeric.mjs";
 import {CATALOG} from "./catalog.mjs";
+import {TALENTS,talentPreset,talentSelectionUpdate,linkedAttribute} from "./talents.mjs";
+import {progressionSummary,initialProgression,advancementPatch,creationChoicePatch} from "./progression.mjs";
+import {ageCategory,suggestedAllocation} from "./creator-data.mjs";
 import {castingProfile,RITUAL_SKILLS,isMagic} from "./magic.mjs";
 import {ARTIFACT_POWERS,ARTIFACT_CURSES,ARTIFACT_LIMITS} from "./catalog-details.mjs";
 const tpl=(name)=>`systems/${ID}/templates/${name}.hbs`;
@@ -32,7 +35,8 @@ export class EldritchActorSheet extends api.HandlebarsApplicationMixin(sheets.Ac
  async _prepareContext(options){
   const ctx=await super._prepareContext(options),a=this.document,s=a.system,creature=a.type==="creature",pc=a.type==="investigator";
   const tabs=["stats",...itemTypes(a.type).map(x=>x[0])].map(k=>makeTab(k,this.currentTab));
-  const attributes=(creature?CREATURES:Object.keys(ATTRS)).map(k=>({key:k,label:label(k),value:s.attributes[k],max:creature?100:20,skills:creature?[]:ATTRS[k].map(sk=>({key:sk,label:label(sk),value:s.skills[sk]}))}));
+  const progress=pc?progressionSummary(s,a.items):null,creating=pc&&s.creation;
+  const attributes=(creature?CREATURES:Object.keys(ATTRS)).map(k=>({key:k,label:label(k),value:s.attributes[k],keyAttribute:pc&&k===s.keyAttribute,min:creating?2:0,max:creature?100:creating?(k===s.keyAttribute?5:4):20,subtotal:creature?0:ATTRS[k].reduce((n,sk)=>n+s.skills[sk],0),skills:creature?[]:ATTRS[k].map(sk=>({key:sk,label:label(sk),value:s.skills[sk],keySkill:pc&&sk===s.keySkill,max:creating?(sk===s.keySkill?3:2):6,canAdvance:pc&&!creating&&s.skills[sk]<5,xpCost:skillCost(s.skills[sk]+1)}))}));
   const groups=itemTypes(a.type).map(([key,types])=>({...makeTab(key,this.currentTab),groups:itemsBy(a,types,key),identity:key==="identity",notes:key==="notes",conditions:key==="conditions",traits:key==="traits",gear:key==="gear",attacks:key==="attacks",magic:key==="magic"}));
   const colors={body:"body",mind:"mind"};
   return {...ctx,a,s,pc,creature,human:!creature,tabs,attributes,groups,statsActive:this.currentTab==="stats",portrait:a.img,token:a.prototypeToken.texture.src,
@@ -42,6 +46,10 @@ export class EldritchActorSheet extends api.HandlebarsApplicationMixin(sheets.Ac
    attrOptions:Object.keys(ATTRS).map(k=>({key:k,label:label(k),selected:s.keyAttribute===k})),
    skillOptions:Object.keys(SKILLS).map(k=>({key:k,label:label(k),selected:s.keySkill===k})),
    creation:pc?creationCheck(s.attributes,s.skills,s.ageGroup,s.keyAttribute,s.keySkill):null,
+   progress,creating,initialAge:progress?label(progress.ageGroup):"",invalidAllocation:progress?.invalid.map(label).join(", "),keyAttrLabel:pc?label(s.keyAttribute):"",keySkillLabel:pc?label(s.keySkill):"",
+   progressionCards:progress?[{...progress.attributes,label:L("progress.attributes"),tone:"attributes"},{...progress.skills,label:L("progress.skills"),tone:"skills"}]:[],
+   recordedXP:progress?Object.entries(progress.xpSpent).map(([key,value])=>({name:L("progress.xp."+key),value})):[],
+   
    teamwork:tableState().teamwork,capacity:tableState().capacity,
    load:a.items.filter(i=>["gear","weapon","armor"].includes(i.type)).reduce((n,i)=>n+i.system.weight*i.system.quantity,0),
    carry:(!creature?s.attributes.strength:0)*2,encumbrance:!creature&&game.settings.get(ID,"encumbrance"),
@@ -56,6 +64,26 @@ export class EldritchActorSheet extends api.HandlebarsApplicationMixin(sheets.Ac
    root.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!==this.currentTab);
   }));
   wireNumericControls(root,game.i18n.lang);
+  this._eldCreationAbort?.abort();this._eldCreationAbort=new AbortController();
+  root.addEventListener("change",safe(async ev=>{
+   if(actor.type!=="investigator"||!actor.isOwner)return;
+   const name=ev.target?.name,choice=String(name||"").replace("system.","");
+   if(!["keyAttribute","keySkill","ageGroup","age"].includes(choice))return;
+   const s=actor.system;if(!s.creation&&choice!=="age")return;
+   ev.stopImmediatePropagation();
+   let patch={};
+   if(choice==="age"){
+    const age=Number(ev.target.value),group=ageCategory(age);
+    if(!group){warn(L("creator.invalidBase"));this.render();return;}
+    patch={"system.age":age};
+    if(!s.creation&&!s.progression?.initialized)patch["system.progression"]=initialProgression(s,{legacy:true});
+    if(group!==s.ageGroup)Object.assign(patch,creationChoicePatch(s,"ageGroup",group));
+   }else{
+    patch=creationChoicePatch(s,choice,ev.target.value);
+    if(choice==="ageGroup"&&ageCategory(s.age)!==ev.target.value)patch["system.age"]={young:20,middle:35,old:60}[ev.target.value];
+   }
+   if(Object.keys(patch).length){await actor.update(patch);this.render();}
+  }),{capture:true,signal:this._eldCreationAbort.signal});
   root.querySelectorAll("[data-eld]").forEach(b=>b.addEventListener("click",safe(async ev=>{
    ev.preventDefault();ev.stopPropagation();if(!actor.isOwner){warn(L("errors.owner"));return;}
    const s=actor.system,act=b.dataset.eld,k=b.dataset.key,item=actor.items.get(b.dataset.itemId);
@@ -74,12 +102,24 @@ export class EldritchActorSheet extends api.HandlebarsApplicationMixin(sheets.Ac
    if(act==="rest"){const p=await ask(L("actions.rest"),`<label>${select("kind",[["hour",L("rest.hour")],["six",L("rest.six")],["creature",L("rest.creature")],["medical",L("rest.medical")]],"hour")}</label>${input("body",0,0,100,L("labels.body"))}${input("mind",0,0,100,L("labels.mind"))}`);if(p){if(p.kind==="hour")await heal(actor,1,0);if(p.kind==="six"){await actor.update({"system.conditions.exhaustion":0,"system.conditions.clumsy":0,"system.conditions.confused":0,"system.conditions.doubtful":0,"system.conditions.weakened":0});await heal(actor,6,2);}if(p.kind==="creature")await heal(actor,s.body.max,0,{medical:true});if(p.kind==="medical")await heal(actor,Number(p.body),Number(p.mind),{medical:true});}return;}
    if(act==="calm"){for(const it of actor.items.filter(i=>i.type==="fear"&&i.system.active))await it.update({"system.active":false});return actor.update({"system.fearText":""});}
    if(act==="action"){if(!s[k]){if(k==="fast"&&s.slow)return actor.update({"system.slow":0});return warn(L("errors.noAction"));}return actor.update({[`system.${k}`]:0});}
+   if(act==="autoAllocate"&&actor.type==="investigator"&&s.creation){
+    const allocation=suggestedAllocation(s.ageGroup,s.keyAttribute,s.keySkill);
+    if(await yes(L("progress.auto"),L("progress.autoConfirm")))return actor.update({"system.attributes":allocation.attributes,"system.skills":allocation.skills});
+   }
    if(act==="complete"){const c=creationCheck(s.attributes,s.skills,s.ageGroup,s.keyAttribute,s.keySkill);if(!c.valid&&!await yes(L("actions.creation"),L("errors.creation")))return;
-    return actor.update({"system.creation":false,"system.body.value":s.body.max,"system.mind.value":s.mind.max,"system.luck":6,"system.capital":capitalFor(s.wealth),"system.wealthPeak":s.wealth});}
-   if(act==="xpSkill"){const lv=s.skills[k];if(lv>=5)return;if(s.xp<skillCost(lv+1))return warn(L("errors.xp"));if(await yes(L("labels.xp"),`${label(k)} +1 · ${skillCost(lv+1)} XP`))return actor.update({[`system.skills.${k}`]:lv+1,"system.xp":s.xp-skillCost(lv+1)});}
-   if(act==="xpTalent"){const cost=game.settings.get(ID,"slowProgression")&&actor.items.filter(i=>i.type==="talent").length>=3?15:10;if(s.xp<cost)return warn(L("errors.xp"));if(!await yes(L("labels.xp"),`${cost} XP`))return;await actor.update({"system.xp":s.xp-cost});return actor.createEmbeddedDocuments("Item",[{name:L("actions.new")+" "+label("talent"),type:"talent"}]);}
-   if(act==="xpRecover"){if(s.xp<20)return warn(L("errors.xp"));if(await yes(L("labels.xp"),L("roll.recoverConfirm"))){await actor.update({"system.xp":s.xp-20});if(item)await item.update({"system.active":false});}return;}
-   if(act==="xpWealth"){if(s.xp<10||s.wealth>=s.wealthPeak)return warn(L("errors.xp"));return actor.update({"system.xp":s.xp-10,"system.wealth":s.wealth+1});}
+    return actor.update({"system.creation":false,"system.progression":initialProgression(s),"system.body.value":s.body.max,"system.mind.value":s.mind.max,"system.luck":6,"system.capital":capitalFor(s.wealth),"system.wealthPeak":s.wealth});}
+   if(act==="xpSkill"){const lv=s.skills[k],cost=skillCost(lv+1);if(lv>=5||s.creation)return;if(s.xp<cost)return warn(L("errors.xp"));if(await yes(L("labels.xp"),`${label(k)} ${lv} → ${lv+1} · ${cost} XP`)&&actor.system.skills[k]===lv)return actor.update({...advancementPatch(actor.system,"skills",cost),[`system.skills.${k}`]:lv+1});}
+   if(act==="xpTalent"&&actor.type==="investigator"&&!s.creation){
+    const cost=game.settings.get(ID,"slowProgression")&&actor.items.filter(i=>i.type==="talent").length>=3?15:10;if(s.xp<cost)return warn(L("errors.xp"));
+    const pt=game.i18n.lang?.startsWith("pt"),choices=TALENTS.map(r=>[r.system.key,pt?r.pt:r.en]).sort((a,b)=>a[1].localeCompare(b[1]));
+    const p=await ask(L("actions.xpTalent"),`<div class="eld-form"><p>${cost} XP</p><label>${L("labels.talent")}${select("talent",choices,choices[0][0])}</label></div>`,L("actions.confirm"));if(!p)return;
+    const preset=talentPreset(p.talent,pt);if(!preset||actor.system.xp<cost)return warn(L("errors.xp"));
+    const [created]=await actor.createEmbeddedDocuments("Item",[preset]);
+    try{await actor.update(advancementPatch(actor.system,"talents",cost));}catch(e){await created?.delete();throw e;}
+    created?.sheet.render(true);return;
+   }
+   if(act==="xpRecover"){if(s.xp<20)return warn(L("errors.xp"));if(await yes(L("labels.xp"),L("roll.recoverConfirm"))){await actor.update(advancementPatch(s,"recovery",20));if(item)await item.update({"system.active":false});}return;}
+   if(act==="xpWealth"){if(s.xp<10||s.wealth>=s.wealthPeak)return warn(L("errors.xp"));return actor.update({...advancementPatch(s,"wealth",10),"system.wealth":s.wealth+1});}
    if(act==="longterm")return startRoll(actor,k,{kind:"longterm"});
    if(act==="defend"){if(game.combat?.started&&!s.fast&&!s.slow)return warn(L("errors.noAction"));const ethereal=k==="mobility"&&actor.items.some(i=>i.type==="effect"&&i.system.active&&i.system.key==="magic-ethereal-modifier");return startRoll(actor,ethereal?"will":k,{kind:"defense",defending:true});}
    if(act==="condition"){const n=k==="corrupted"?1:clamp(s.conditions[k]+1,0,10);return actor.update({[`system.conditions.${k}`]:n});}
@@ -127,8 +167,8 @@ export class EldritchItemSheet extends api.HandlebarsApplicationMixin(sheets.Ite
     return [["",L("labels.none")],...options].map(([value,label])=>({value,label,selected:value===current}));
    }
    if(t==="ritual"&&key==="skill")return RITUAL_SKILLS.map(value=>({value,label:label(SKILLS[value])+" + "+label(value),selected:value===(RITUAL_SKILLS.includes(current)?current:"occult")}));
-   const single=[...Object.keys(ATTRS),...Object.keys(SKILLS),"might"];
-   const special=key==="modifierScope"?["all","physical","panic","defense","horror","spell","wealth","strength agility","wits empathy"]:[];
+   const single=t==="talent"&&key==="skill"?Object.keys(SKILLS):[...Object.keys(ATTRS),...Object.keys(SKILLS),"might"];
+   const special=key==="modifierScope"?["all","physical","panic","defense","horror","spell","wealth","luck","strength agility","wits empathy"]:[];
    const choices=["",...single,...special];
    if(current&&!choices.includes(current))choices.push(current);
    return choices.map(value=>({value,label:value?value.split(" ").map(k=>label(k)).join(" + "):L("labels.none"),selected:value===current}));
@@ -151,7 +191,27 @@ export class EldritchItemSheet extends api.HandlebarsApplicationMixin(sheets.Ite
   const ritualSkill=RITUAL_SKILLS.includes(d.skill)?d.skill:"occult";
   const formula=magical?(i.actor?castingProfile(i.actor,t,i):t==="ritual"?{attributes:[SKILLS[ritualSkill]],skill:ritualSkill}:{attributes:["wits","empathy"],skill:""}):null;
   const magicFormula=formula?[...formula.attributes.map(label),...(formula.skill?[label(formula.skill)]:[])].join(" + "):"";
-  return {...ctx,i,d,magical,magicFormula,magicKind:t==="ritual"?L("roll.ritual"):L("roll.spell"),magicAction:L("magic."+(t==="ritual"?"ceremony":d.actionKind==="fast"?"fast":"slow")),magicResist:label("will"),fields:fields.map(f=>f.isSelect?{...f,options:selectionRows(f.k,f.value)}:f),isTalent:t==="talent",talentOptions:[{key:"",label:L("labels.custom"),selected:!d.key},...talentKeys.map(k=>({key:k,label:CATALOG.find(x=>x[0]==="talents")[4].find(x=>x.system.key===k)?.[game.i18n.lang?.startsWith("pt")?"pt":"en"]??label(k),selected:d.key===k}))],title:label(t)};
+  return {...ctx,i,d,linkedAttributeLabel:d.castingAttribute?label(d.castingAttribute):linkedAttribute(d.skill||d.modifierScope)?label(linkedAttribute(d.skill||d.modifierScope)):"",magical,magicFormula,magicKind:t==="ritual"?L("roll.ritual"):L("roll.spell"),magicAction:L("magic."+(t==="ritual"?"ceremony":d.actionKind==="fast"?"fast":"slow")),magicResist:label("will"),fields:fields.map(f=>f.isSelect?{...f,options:selectionRows(f.k,f.value)}:f),isTalent:t==="talent",talentOptions:[{key:"",label:L("labels.custom"),selected:!d.key},...talentKeys.map(k=>({key:k,label:CATALOG.find(x=>x[0]==="talents")[4].find(x=>x.system.key===k)?.[game.i18n.lang?.startsWith("pt")?"pt":"en"]??label(k),selected:d.key===k}))],title:label(t)};
  }
- async _onRender(ctx,options){await super._onRender(ctx,options);wireNumericControls(this.element,game.i18n.lang);}
+ async _onRender(ctx,options){
+  await super._onRender(ctx,options);wireNumericControls(this.element,game.i18n.lang);
+  this._eldPresetAbort?.abort();this._eldPresetAbort=new AbortController();
+  const item=this.document;
+  this.element.addEventListener("change",safe(async ev=>{
+   if(!item.isOwner)return;
+   const name=ev.target?.name,val=ev.target?.value;
+   if(item.type==="talent"&&name==="system.key"){
+    const patch=talentSelectionUpdate(val,game.i18n.lang?.startsWith("pt"));if(!patch)return;
+    ev.stopImmediatePropagation();await item.update(patch);this.render();return;
+   }
+   // An actual skill fixes its standard linked attribute; the preset's scope stays independent.
+   if(name==="system.skill"&&val&&Object.hasOwn(SKILLS,val)){
+    ev.stopImmediatePropagation();await item.update({"system.skill":val,"system.castingAttribute":SKILLS[val]});this.render();return;
+   }
+   if(name==="system.modifierScope"&&item.type==="talent"){
+    ev.stopImmediatePropagation();
+    await item.update({"system.modifierScope":val,"system.skill":Object.hasOwn(SKILLS,val)?val:"","system.castingAttribute":linkedAttribute(val)});this.render();
+   }
+  }),{capture:true,signal:this._eldPresetAbort.signal});
+ }
 }

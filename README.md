@@ -2,7 +2,7 @@
 
 Implementação comunitária **não oficial**, gratuita, de Eldritch: An Otherworldly RPG para Foundry VTT. Desenvolvida para as regras essenciais da edição Core Rules v1.2. Projeto de Mestre Presuntjnho.
 
-**0.5.0 — versão experimental.** Alvo: Foundry VTT 14.365. O código e as mecânicas isoladas foram verificados automaticamente; a execução no Foundry e os módulos opcionais ainda precisam de homologação em uma mesa de teste.
+**0.6.0 — versão experimental.** Alvo: Foundry VTT 14.365. O código e as mecânicas isoladas foram verificados automaticamente; a execução no Foundry e os módulos opcionais ainda precisam de homologação em uma mesa de teste.
 
 ## Instalação local
 
@@ -21,6 +21,8 @@ O manifesto está na branch principal; ele aponta para o pacote ZIP versionado e
 
 - **Navegação**: as fichas e a Central do Mestre usam abas laterais. Os quatro atributos humanos (com suas perícias) e os três atributos de criaturas permanecem em uma única linha; em janelas muito estreitas há rolagem horizontal. Armas, armaduras e controles de combate ficam em Ataques; Riqueza e Capital em Equipamentos; Contatos e Dívidas são itens em Identidade. Talentos e Habilidades, Magias, Rituais e Artefatos e Efeitos têm abas próprias.
 - **Investigadores**: atributos e perícias clicáveis, Corpo, Mente, Sorte, Foco, identidade, talentos, contatos, equipamento, magia, condições e anotações.
+- **Distribuição e evolução (0.6.0)**: os dois orçamentos de criação são exibidos separadamente, com pontos atuais, restantes, limites, barras de distribuição e subtotal de perícias por atributo. Na criação, alterar a faixa etária, atributo-chave ou perícia-chave recalcula a distribuição correspondente; ainda é possível ajustar manualmente. Após concluir a criação, os orçamentos originais ficam fixos e o painel acompanha a variação dos pontos, XP disponível, XP gasto nas compras de perícias, talentos, recuperação e Riqueza, e quantidade de talentos. Não há nível geral de personagem nas regras. Personagens antigos mantêm os valores atuais e registram apenas gastos futuros.
+- **Talentos (0.6.0)**: selecione uma regra automatizada na ficha para aplicar o nome, descrição, referência, bônus, escopo, perícia/atributo pertinente e uso por sessão, quando indicado, a partir dos 56 talentos do catálogo; campos dependentes são preenchidos automaticamente. Comprar talento com XP abre a lista preconfigurada. Bônus condicionais e efeitos interpretativos continuam sujeitos às condições descritas na ficha.
 - **NPCs**: atributos e perícias, capacidades, equipamento, magia, condições e anotações.
 - **Criaturas/entidades**: Potência, Mobilidade e Observação, Corpo, ataques, poderes de Perdição, características, magia e condições.
 - **Testes**: escolha modificadores e oposição; o cartão do chat apresenta os dados, sinaliza sucessos e permite selecionar os dados que serão forçados. Finalize a rolagem para resolver seus efeitos. O teste sem dados falha automaticamente, salvo sucessos automáticos aplicáveis.
@@ -51,7 +53,7 @@ Consulte [o roteiro de homologação](docs/VALIDACAO.md) antes de publicar ou us
 
 ## English
 
-Free, unofficial community Foundry VTT system targeting 14.365, based on Core Rules v1.2. Experimental 0.2.0 build. Native Investigator, NPC and Creature actor sheets, dice-pool rolls, selectable push dice, combat and GM tools. Portuguese and English interfaces. Optional Dice So Nice presets, Tokenizer and Quick Upload integration require live validation. No official book assets or published adventures are distributed. For a local installation, extract the installation ZIP directly into Foundry's `Data/systems/eldritch-otherworldly/` directory and restart Foundry. See the validation checklist and project notice.
+Free, unofficial community Foundry VTT system targeting 14.365, based on Core Rules v1.2. Experimental 0.6.0 build. Native Investigator, NPC and Creature actor sheets, dice-pool rolls, selectable push dice, combat and GM tools. Portuguese and English interfaces. Optional Dice So Nice presets, Tokenizer and Quick Upload integration require live validation. No official book assets or published adventures are distributed. For a local installation, extract the installation ZIP directly into Foundry's `Data/systems/eldritch-otherworldly/` directory and restart Foundry. See the validation checklist and project notice.
 
 ## Atualização 0.2.0
 

@@ -16,7 +16,7 @@ const common=()=>({
 function human(){return {...common(),attributes:map(Object.keys(ATTRS),()=>num(3,0,20)),skills:map(Object.keys(SKILLS),()=>num(0,0,6)),
   fixedStats:bool(false),ageGroup:str("middle"),age:num(30,0,150),background:str(),motivation:str(),darkness:str(),memento:str(),contact:str(),
   keyAttribute:str("strength"),keySkill:str("fight"),luck:num(6,0,100),focus:num(0,0,1),wealth:num(5,0,12),wealthPeak:num(5,0,12),capital:num(2,0,100),debt:str(),
-  xp:num(0,0,9999),usedBackground:bool(),usedMotivation:bool(),usedFocus:bool(),usedMemento:bool(),gmReveals:num(0,0,2),creation:bool(true)};
+  xp:num(0,0,9999),progression:schema({initialized:bool(),legacy:bool(),ageGroup:str("middle"),attributes:map(Object.keys(ATTRS),()=>num(0,0,20)),skills:map(Object.keys(SKILLS),()=>num(0,0,6)),xpSpent:map(["skills","talents","recovery","wealth"],()=>num(0,0,999999))}),usedBackground:bool(),usedMotivation:bool(),usedFocus:bool(),usedMemento:bool(),gmReveals:num(0,0,2),creation:bool(true)};
 }
 class Human extends base {
  static defineSchema(){return human();}

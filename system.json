@@ -2,7 +2,7 @@
   "id": "eldritch-otherworldly",
   "title": "Eldritch | An Otherworldly VTT",
   "description": "Unofficial, free tabletop companion for Eldritch: An Otherworldly RPG (Core Rules v1.2).",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.365",
@@ -85,5 +85,5 @@
   },
   "url": "https://github.com/presuntjnho/eldritch-otherworldly",
   "manifest": "https://raw.githubusercontent.com/presuntjnho/eldritch-otherworldly/main/system.json",
-  "download": "https://raw.githubusercontent.com/presuntjnho/eldritch-otherworldly/main/releases/0.5.0/eldritch-otherworldly.zip"
+  "download": "https://raw.githubusercontent.com/presuntjnho/eldritch-otherworldly/main/releases/0.6.0/eldritch-otherworldly.zip"
 }

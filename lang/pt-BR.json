@@ -474,6 +474,33 @@
       "noFocusRecipient": "Nenhum investigador sob seu controle está sem Foco.",
       "focusRecipient": "Conceder Foco a",
       "targetChoice": "Alvo do efeito"
+    },
+    "progress": {
+      "title": "Distribuição e evolução",
+      "advancement": "Progressão por XP",
+      "attributes": "Pontos de atributos",
+      "skills": "Pontos de perícias",
+      "initial": "Orçamento inicial",
+      "distributed": "Pontos atuais",
+      "remaining": "Restantes",
+      "netChange": "Variação do inicial",
+      "auto": "Distribuir automaticamente",
+      "autoConfirm": "Aplicar uma distribuição sugerida completa, substituindo os pontos atuais?",
+      "valid": "Distribuição válida",
+      "pending": "Confira pontos restantes e limites individuais",
+      "availableXP": "XP disponível",
+      "recordedXP": "XP investido registrado",
+      "talentsTotal": "Talentos",
+      "legacy": "Personagem anterior a esta versão: o XP investido registra somente compras realizadas a partir da atualização.",
+      "skillSubtotal": "Pts. de perícias",
+      "linkedAttribute": "Atributo associado",
+      "customTalentHelp": "Talento personalizado: defina seu efeito com o mestre.",
+      "xp": {
+        "skills": "Perícias",
+        "talents": "Talentos",
+        "recovery": "Recuperação",
+        "wealth": "Riqueza"
+      }
     }
   },
   "TYPES": {

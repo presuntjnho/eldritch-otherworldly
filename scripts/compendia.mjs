@@ -1,7 +1,9 @@
 import {CATALOG, localization} from "./catalog.mjs";
+import {talentPreset} from "./talents.mjs";
 import {ID} from "./rules.mjs";
+import {initialProgression} from "./progression.mjs";
 import {L,tr,warn} from "./ui.mjs";
-export const CATALOG_VERSION=3;
+export const CATALOG_VERSION=4;
 export const MACROS=[
  ["central","Central do Mestre","GM console","icons/svg/eye.svg"],
  ["createInvestigator","Gerar investigador","Create investigator","icons/svg/mystery-man.svg"],
@@ -27,6 +29,18 @@ export function itemEnrichment(doc,source){
   const value=source.system?.[k],current=doc.system?.[k];
   if(value!==undefined&&value!==""&&value!==0&&(current===undefined||current===null||current===""||current===0||(k==="description"&&current===doc.system?.reference)))patch["system."+k]=value;
  }
+ if(doc.type==="talent"&&source.system?.key){
+  const d=source.system,old=doc.system??{},incomplete=!old.description||!old.reference;
+  for(const k of ["key","modifierScope","skill","castingAttribute"]){
+   if(!old[k]&&d[k])patch["system."+k]=d[k];
+  }
+  if(incomplete){
+   for(const k of ["bonus","modifier","perSession","maxUses","uses"]){
+    if(d[k]!==undefined&&(!old[k]||old[k]===0))patch["system."+k]=d[k];
+   }
+   if(/^(novo talento|new talent)$/i.test(doc.name))patch.name=source.name;
+  }
+ }
  if(["spell","ritual"].includes(doc.type)&&source.system?.testKind){
   const d=source.system;
   // Only enrich known catalogue entries. Prior releases had no key/profile and all rituals
@@ -46,7 +60,9 @@ export function itemEnrichment(doc,source){
 const byCatalogKey=new Map(CATALOG.flatMap(([k,,,type,rows])=>type==="Item"?rows.map((r,i)=>[k+":"+i,r]):[]));
 const flatRows=CATALOG.flatMap(([, , ,type,rows])=>type==="Item"?rows:rows.flatMap(r=>r.items??[]));
 function sourceFor(doc,pt){
- const key=doc.getFlag?.(ID,"catalogKey"),row=byCatalogKey.get(key)??flatRows.find(r=>r.type===doc.type&&(r.pt===doc.name||r.en===doc.name)&&(r.system.reference===doc.system.reference||["spell","ritual"].includes(doc.type)));
+ const key=doc.getFlag?.(ID,"catalogKey");
+ if(doc.type==="talent"&&doc.system?.key){const source=talentPreset(doc.system.key,pt);if(source)return source;}
+ const row=byCatalogKey.get(key)??flatRows.find(r=>r.type===doc.type&&(r.pt===doc.name||r.en===doc.name)&&(r.system.reference===doc.system.reference||["spell","ritual"].includes(doc.type)));
  return row?localization(row,pt):null;
 }
 async function enrichEmbedded(actor,pt,sourceItems=[]){
@@ -72,6 +88,7 @@ async function enrichWorld(pt){
  if(items.length)await CONFIG.Item.documentClass.updateDocuments(items);
  for(const actor of game.actors){
   await enrichEmbedded(actor,pt);
+  if(actor.type==="investigator"&&!actor.system.creation&&!actor.system.progression?.initialized)await actor.update({"system.progression":initialProgression(actor.system,{legacy:true})});
   const docs=legacyIdentityItems(actor,pt);
   if(docs.length)await actor.createEmbeddedDocuments("Item",docs);
   if(["investigator","npc"].includes(actor.type)&&!actor.getFlag(ID,"identityMigrated"))await actor.setFlag(ID,"identityMigrated",true);
@@ -95,7 +112,7 @@ export async function provisionCatalog({force=false}={}){
      const keys=new Set(existing.map(d=>d.getFlag(ID,"catalogKey")).filter(Boolean));
      const byName=new Set(existing.map(d=>d.name));
      const all=rows.map((row,i)=>{
-      const source=localization(row,pt);
+      const source=row.type==="talent"?talentPreset(row.system.key,pt):localization(row,pt);
       return {...source,img:type==="Actor"?"icons/svg/mystery-man.svg":{weapon:"icons/svg/sword.svg",armor:"icons/svg/shield.svg",spell:"icons/svg/sun.svg",ritual:"icons/svg/circle.svg",fear:"icons/svg/terror.svg",injury:"icons/svg/blood.svg",trauma:"icons/svg/daze.svg",gift:"icons/svg/aura.svg",talent:"icons/svg/star.svg",ability:"icons/svg/lightning.svg",gear:"icons/svg/item-bag.svg",artifact:"icons/svg/diamond.svg",contact:"icons/svg/mystery-man.svg",effect:"icons/svg/aura.svg"}[source.type]||"icons/svg/item-bag.svg",flags:{[ID]:{catalogKey:key+":"+i}}};
      });
      const docs=all.filter(d=>!keys.has(d.flags[ID].catalogKey)&&!byName.has(d.name));

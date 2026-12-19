@@ -63,3 +63,10 @@ Não foram verificadas as versões atuais dos três módulos mediante instalaç�
 - [ ] Conferir resistência de alvo, sucesso com/sem custo ritual integral, bônus, falha específica e consequência D66.
 - [ ] Aplicar efeitos de cura, dano, proteção, bônus temporário, lâmina sobrenatural, reserva de Foco e Perdição; verificar permissões de alvos, desativar efeitos no fim de cena.
 - [ ] Atualizar mundo 0.4.0 e verificar configuração automática dos itens reconhecidos.
+
+## 0.6.0 — Distribuição e avanço
+
+- Em um investigador novo, trocar a faixa etária, o atributo-chave e a perícia-chave deve recalcular os respectivos pontos; conferir limites, estrelas e subtotais, inclusive no assistente do mestre. Alterar manualmente uma perícia deve atualizar o saldo.
+- Após concluir, conferir a permanência das duas cartas e os valores iniciais. Conceder XP e comprar uma perícia de nível 3 para 4: devem ser subtraídos 20 XP, adicionados 1 ponto de perícia e registrado o gasto.
+- Comprar um talento no painel Talentos e Habilidades: selecionar o nome e verificar descrição e regra preenchidas e débito de XP. Criar um item de talento novo, selecionar Empático, verificar nome, Empatia, descrição e referência; escolher Socorrista e verificar Medicina, bônus +2 e uma vez por sessão.
+- Abrir um mundo anterior e conferir que os pontos de todos os atores existentes permanecem intactos e o histórico de gastos anteriores não é presumido.
