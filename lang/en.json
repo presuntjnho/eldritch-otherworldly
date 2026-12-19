@@ -159,7 +159,9 @@
       "eldritchFavour": "Eldritch favour",
       "psychologist": "Psychologist",
       "herbalist": "Herbalist",
-      "battleHardened": "Battle hardened"
+      "battleHardened": "Battle hardened",
+      "mindMax": "Maximum Mind",
+      "healingFormula": "Recovery time (formula)"
     },
     "tabs": {
       "stats": "Attributes & skills",
@@ -222,7 +224,8 @@
       "willMind": "Recover 1 Mind",
       "unarmed": "Unarmed attack",
       "resistMagic": "Resist magic",
-      "xpRecover": "Treat long-term effect (20 XP)"
+      "xpRecover": "Treat long-term effect (20 XP)",
+      "add": "Add"
     },
     "gm": {
       "title": "Keeper console",

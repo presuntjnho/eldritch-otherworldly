@@ -30,12 +30,12 @@
 .eld-root textarea,.eldritch-dialog textarea{resize:vertical;line-height:1.5;min-height:64px}
 .eld-root input:focus,.eld-root textarea:focus,.eld-root select:focus,.eldritch-dialog :is(input,select,textarea):focus{outline:2px solid #9dba9c;outline-offset:1px;border-color:#9dba9c;}
 .eld-root input[type=number]{font-variant-numeric:tabular-nums;text-align:center}
-.eld-root input[type=checkbox],.eldritch-dialog input[type=checkbox]{accent-color:#82aa91;width:17px;height:17px;flex:none;margin:0}
-.eld-root button,.eldritch-dialog button,.eld-card button{font-family:var(--eld-ui);color:var(--eld-paper);background:#2b3449;border:1px solid #515b74;border-radius:5px;font-size:12px;line-height:1.3;min-height:30px;padding:6px 9px;cursor:pointer;transition:background .13s,border-color .13s;white-space:normal;box-shadow:none}
-.eld-root button:hover,.eldritch-dialog button:hover,.eld-card button:hover{background:#41516a;border-color:#b3bcba;box-shadow:none}
-.eld-root button:focus-visible,.eldritch-dialog button:focus-visible,.eld-card button:focus-visible{outline:2px solid #a7cfa4;outline-offset:2px}
+
+.eld-root button,.eldritch-dialog .window-content button,.eld-card button{font-family:var(--eld-ui);color:var(--eld-paper);background:#2b3449;border:1px solid #515b74;border-radius:5px;font-size:12px;line-height:1.3;min-height:30px;padding:6px 9px;cursor:pointer;transition:background .13s,border-color .13s;white-space:normal;box-shadow:none}
+.eld-root button:hover,.eldritch-dialog .window-content button:hover,.eld-card button:hover{background:#41516a;border-color:#b3bcba;box-shadow:none}
+.eld-root button:focus-visible,.eldritch-dialog .window-content button:focus-visible,.eld-card button:focus-visible{outline:2px solid #a7cfa4;outline-offset:2px}
 .eld-root button:disabled,.eld-card button:disabled{opacity:.48;cursor:not-allowed}
-.eld-root .active,.eld-card button.primary,.eldritch-dialog button[data-action="confirm"]{background:#34544e;border-color:#8bad92;color:#f1f8dc;}
+.eld-root .active,.eld-card button.primary,.eldritch-dialog .window-content button[data-action="confirm"]{background:#34544e;border-color:#8bad92;color:#f1f8dc;}
 .eld-resources{display:grid;grid-template-columns:repeat(2,minmax(95px,1fr)) repeat(2,minmax(60px,.65fr));gap:7px}
 .eld-resource{padding:7px 9px;background:#111827b8;border:1px solid #68748a82;border-radius:5px;min-width:0}
 .eld-resource.compact{padding:5px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;text-align:center}
@@ -75,7 +75,7 @@
 .eld-grid2,.eld-grid3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
 .eld-grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .eld-root label,.eld-form label{display:flex;align-items:flex-start;flex-direction:column;gap:4px;min-width:0;color:#d2d5e1;font-size:12px;line-height:1.35;margin-bottom:6px}
-.eld-root label:has(input[type=checkbox]),.eld-form label.eld-check{flex-direction:row;align-items:center;gap:8px;min-height:27px}
+
 .eld-root label>input:not([type=checkbox]),.eld-root label>textarea,.eld-root label>select,.eld-form label>input:not([type=checkbox]),.eld-form label>select{width:100%}
 .eld-callout{padding:10px 12px;border:1px solid #88ab8b;background:#28403c;color:#d9eed6;border-radius:5px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .eld-callout button{background:#34564c;border-color:#8bae8b}
@@ -121,3 +121,33 @@
 .eld-token-img{width:28px;height:28px;object-fit:cover;border-radius:50%;border:1px solid var(--eld-copper);cursor:pointer;background:var(--eld-night)}
 
 @container eldsheet (max-width:660px){.eld-header{gap:10px;padding:12px}.eld-portrait-wrap{flex-basis:85px}.eld-portrait{width:85px;height:85px}.eld-resources{grid-template-columns:repeat(2,minmax(0,1fr))}.eld-stat-grid{grid-template-columns:1fr}.eld-conditions{grid-template-columns:repeat(2,minmax(0,1fr))}.eld-toolbar{padding:7px}.eld-tabs button{min-width:84px}.eld-body{padding:9px}.eld-portrait-wrap{align-self:flex-start}}
+
+/* Foundry v14 controls: leave header button/icon font to the core. */
+.eld-root label:has(>input[type=checkbox]),.eldritch-dialog label:has(>input[type=checkbox]){
+ display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;min-height:27px;margin:0 0 4px;line-height:1.35;min-width:0;
+}
+.eld-root input[type=checkbox],.eldritch-dialog .window-content input[type=checkbox]{
+ appearance:none!important;-webkit-appearance:none!important;
+ position:relative;display:inline-block;box-sizing:border-box;
+ width:17px!important;height:17px!important;min-width:17px!important;min-height:17px!important;max-width:17px;max-height:17px;
+ flex:0 0 17px;margin:0!important;padding:0!important;vertical-align:middle;
+ border:1px solid #7b8b9e!important;border-radius:4px!important;background:#111827!important;box-shadow:none!important;
+}
+.eld-root input[type=checkbox]::before,.eldritch-dialog .window-content input[type=checkbox]::before{content:none!important;display:none!important}
+.eld-root input[type=checkbox]::after,.eldritch-dialog .window-content input[type=checkbox]::after{
+ content:""!important;display:none;position:absolute;inset:auto;left:5px;top:1px;width:5px;height:10px;
+ transform:rotate(45deg);border:solid #10251e;border-width:0 2px 2px 0;background:none!important;box-shadow:none!important;
+}
+.eld-root input[type=checkbox]:checked,.eldritch-dialog .window-content input[type=checkbox]:checked{background:#a3c8ab!important;border-color:#c2dec2!important}
+.eld-root input[type=checkbox]:checked::after,.eldritch-dialog .window-content input[type=checkbox]:checked::after{display:block!important}
+.eld-root input[type=checkbox]:disabled,.eldritch-dialog .window-content input[type=checkbox]:disabled{opacity:.55}
+.eld-root input[type=number],.eldritch-dialog .window-content input[type=number]{appearance:textfield;-moz-appearance:textfield;cursor:ns-resize;text-align:center;font-variant-numeric:tabular-nums}
+.eld-root input[type=number]::-webkit-inner-spin-button,.eld-root input[type=number]::-webkit-outer-spin-button,.eldritch-dialog input[type=number]::-webkit-inner-spin-button,.eldritch-dialog input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.eld-root input.eld-number-editing,.eldritch-dialog input.eld-number-editing{cursor:text;text-align:center;outline:2px solid #9dba9c}
+.eld-portrait-wrap{position:relative;align-self:flex-start;display:block}
+.eld-portrait-wrap img.profile-img{display:block}
+.eld-doom-window .window-content{overflow:hidden}
+.eld-doom-widget{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:linear-gradient(125deg,#271d31,#172232);color:var(--eld-paper)}
+.eld-doom-widget strong{font-family:var(--eld-head);font-size:19px}
+.eld-doom-widget .eld-counter{margin:0;font-size:32px;color:#e8a0a4;min-width:52px;text-align:center}
+.eld-doom-widget button{min-width:34px;font-size:20px}

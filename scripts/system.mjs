@@ -1,8 +1,10 @@
 import {ID,ATTRS,SKILLS,CREATURES,CONDITIONS,TYPES,clamp,capitalFor} from "./rules.mjs";
 import {ACTOR_MODELS,ITEM_MODELS} from "./models.mjs";
 import {EldritchActorSheet,EldritchItemSheet} from "./sheets.mjs";
-import {registerSettings,registerSockets,GMPanel,state,changeTable} from "./gm.mjs";
+import {registerSettings,registerSockets,GMPanel,DoomCounter,state,changeTable} from "./gm.mjs";
 import {startRoll,onChatAction,drawTable,drawD66,damageDialog,applyDamage,heal,tableDialog} from "./rolls.mjs";
+import {wireNumericControls} from "./numeric.mjs";
+import {registerCatalogSetting,provisionCatalog,provisionMacros} from "./compendia.mjs";
 import {L,label,tr,E,ask,input,check,select,notice,warn,safe,yes} from "./ui.mjs";
 
 const {Actor,Item,Combat,Combatant,ChatMessage}=foundry.documents;
@@ -61,22 +63,48 @@ async function requestTest(a){
  game.socket.emit("system."+ID,{op:"request",user:game.user.id,targetUser:players[0].id,actorUuid:a.uuid,key:k,options:opts});
  await notice(L("gm.request"),`${a.name} · ${label(key)}`,null);
 }
-async function createCompendia(){
- if(!game.user.isGM)return;
- if(!await yes(L("actions.compendia"),L("messages.compendia")))return;
- const docs=[["Actor","actor-templates",L("compendia.actors")],["Item","item-templates",L("compendia.items")]];
- for(const [type,id,title] of docs){
-  let pack=game.packs.get("world."+id);
-  if(!pack)pack=await foundry.documents.collections.CompendiumCollection.createCompendium({label:title,name:id,type,package:"world"});
-  if(pack.locked)await pack.configure({locked:false});
-  const existing=new Set((await pack.getDocuments()).map(d=>d.type));
-  const source=type==="Actor"?Object.keys(ACTOR_MODELS):TYPES;
-  for(const t of source)if(!existing.has(t)){
-   const documentClass=type==="Actor"?CONFIG.Actor.documentClass:CONFIG.Item.documentClass;
-   await documentClass.create({name:`${L("messages.template")} · ${label(t)}`,type:t},{pack:pack.collection});
-  }
+async function createCompendia(){if(game.user.isGM)return provisionCatalog({force:true});}
+let doomPanel;
+function openDoom(){
+ if(!game.user.isGM)return warn(L("errors.gm"));
+ doomPanel??=new DoomCounter();doomPanel.render({force:true});return doomPanel;
+}
+async function chooseActor(){
+ const controlled=canvas?.tokens?.controlled?.map(t=>t.actor).filter(Boolean)??[];
+ if(controlled.length===1)return controlled[0];
+ const actors=controlled.length?controlled:game.actors.contents;
+ if(!actors.length)return warn(tr("No actors available.","Nenhum ator disponível."));
+ const p=await ask(L("labels.actor"),`<label>${L("labels.actor")}${select("actor",actors.map(a=>[a.uuid,a.name]),actors[0].uuid)}</label>`);
+ return p?.actor?await (foundry.utils.fromUuid??globalThis.fromUuid)(p.actor):null;
+}
+async function gmAction(action){
+ if(!game.user.isGM)return warn(L("errors.gm"));
+ if(action==="central")return openGM();
+ if(action==="doom")return openDoom();
+ if(action==="catalog")return createCompendia();
+ if(action==="swap")return swapInitiative();
+ const a=await chooseActor();if(!a)return;
+ if(action==="request")return requestTest(a);
+ if(action==="damage")return damageDialog(a);
+ if(action==="hazard")return hazardDialog(a);
+ if(action==="table")return tableDialog(a);
+ if(action==="horror"){
+  const opt=await ask(L("roll.horror"),`<div class="eld-form">${input("modifier",0,-20,20,L("roll.modifier"))}${check("greater",L("roll.greater"))}</div>`);
+  if(!opt)return;
+  const options={kind:"horror",modifier:Number(opt.modifier),greater:!!opt.greater};
+  const player=game.users.find(u=>u.active&&!u.isGM&&a.testUserPermission(u,"OWNER"));
+  if(player){game.socket.emit("system."+ID,{op:"request",user:game.user.id,targetUser:player.id,actorUuid:a.uuid,key:"will",options});return;}
+  return startRoll(a,"will",options);
  }
- ui.notifications.info(L("messages.compendiaDone"));
+ if(action==="actions")return a.update({"system.fast":1,"system.slow":1});
+ if(action==="darkness"){
+  if(a.system.darknessRevealed)return a.update({"system.darknessRevealed":false});
+  if(a.type==="creature"||a.system.gmReveals>=2)return warn(L("errors.once"));
+  const p=await ask(L("actions.darkness"),`<div class="eld-form">${input("modifier",a.system.darknessModifier,-20,20,L("labels.darknessModifier"))}${input("required",a.system.darknessRequired,1,10,L("roll.required"))}</div>`);
+  if(!p)return;
+  if(!await changeTable("doomSpend",{amount:1+a.system.gmReveals}))return warn(L("errors.doom"));
+  return a.update({"system.darknessRevealed":true,"system.gmReveals":a.system.gmReveals+1,"system.darknessModifier":Number(p.modifier),"system.darknessRequired":Number(p.required)});
+ }
 }
 async function hazardDialog(a){
  const p=await ask(L("roll.hazard"),`<div class="eld-form"><label>${L("roll.test")}${select("type",[["disease",L("hazards.disease")],["poison",L("hazards.poison")],["fire",L("hazards.fire")],["blast",L("hazards.blast")]],"disease")}</label>${input("power",6,0,30,L("hazards.power"))}${input("harm",2,0,30,L("labels.harm"))}${check("engaged",L("ranges.engaged"))}</div>`);
@@ -111,12 +139,13 @@ Hooks.once("init",()=>{
  const sheetConfig=foundry.applications.apps.DocumentSheetConfig;
  sheetConfig.registerSheet(Actor,ID,EldritchActorSheet,{types:Object.keys(ACTOR_MODELS),makeDefault:true,label:"ELDRITCH"});
  sheetConfig.registerSheet(Item,ID,EldritchItemSheet,{types:TYPES,makeDefault:true,label:"ELDRITCH"});
- registerSettings();
+ registerSettings();registerCatalogSetting();
  if(!Handlebars.helpers.eq)Handlebars.registerHelper("eq",(a,b)=>a===b);
  // Data model resource paths match manifest primary / secondary bars.
- game.eldritch={openGM,requestTest,swapInitiative,createCompendia,startRoll,drawTable,drawD66,damageDialog,applyDamage,heal,tableDialog,hazardDialog,changeTable,tableState:state};
+ game.eldritch={openGM,openDoom,gmAction,requestTest,swapInitiative,createCompendia,startRoll,drawTable,drawD66,damageDialog,applyDamage,heal,tableDialog,hazardDialog,changeTable,tableState:state};
 });
-Hooks.once("ready",()=>registerSockets(startRoll));
+Hooks.once("ready",()=>{registerSockets(startRoll);if(game.user.isGM){safe(()=>provisionCatalog())();}});
+Hooks.on("renderApplicationV2",(app,html)=>{if(app.options?.classes?.some(c=>c==="eldritch"||c==="eldritch-dialog"))wireNumericControls(app.element??html,game.i18n.lang);});
 Hooks.on("renderChatMessageHTML",(message,html)=>{
  const root=html instanceof HTMLElement?html:html?.[0];if(!root)return;
  const st=message.getFlag(ID,"roll");if(!st)return;
@@ -125,15 +154,8 @@ Hooks.on("renderChatMessageHTML",(message,html)=>{
  for(const b of root.querySelectorAll("[data-eld-act]")){if(!(message.isAuthor||game.user.isGM)||st.closed)b.disabled=true;
   else b.addEventListener("click",safe(e=>{e.preventDefault();return onChatAction(message,b.dataset.eldAct);}));}
 });
-Hooks.on("getSceneControlButtons",controls=>{
- if(!game.user.isGM)return;
- const group=Array.isArray(controls)?controls.find(x=>x.name==="tokens"):controls.tokens;
- if(!group)return;
- const tool={name:"eldritchGM",title:L("gm.title"),icon:"fa-solid fa-eye",button:true,visible:true,onClick:openGM,onChange:(_event,active)=>{if(active)openGM();}};
- if(Array.isArray(group.tools))group.tools.push(tool);else group.tools.eldritchGM=tool;
-});
 Hooks.on("updateCombat",safe(async(combat,changes)=>{
  if(!game.user.isGM||game.users.activeGM?.id&&game.users.activeGM.id!==game.user.id||!Object.hasOwn(changes,"round"))return;
  for(const c of combat.combatants)if(c.actor?.isOwner)await c.actor.update({"system.fast":1,"system.slow":1,"system.conditions.suppressed":0});
 }));
-Hooks.on("eldritchTableChanged",()=>{if(central?.rendered)central.render();});
+Hooks.on("eldritchTableChanged",()=>{if(central?.rendered)central.render();if(doomPanel?.rendered)doomPanel.render();});

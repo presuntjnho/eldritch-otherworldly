@@ -76,3 +76,10 @@ export class GMPanel extends foundry.applications.api.HandlebarsApplicationMixin
   this.render();
  });}
 }
+
+export class DoomCounter extends foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.api.ApplicationV2){
+ static DEFAULT_OPTIONS={id:"eldritch-doom",classes:["eldritch","eld-doom-window"],window:{title:"Eldritch · Doom",resizable:false},position:{width:320,height:"auto"}};
+ static PARTS={main:{template:`systems/${ID}/templates/doom.hbs`}};
+ async _prepareContext(options){return {...await super._prepareContext(options),doom:state().doom};}
+ async _onRender(context,options){await super._onRender(context,options);for(const b of this.element.querySelectorAll("[data-doom-step]"))b.addEventListener("click",safe(async()=>{if(!game.user.isGM)return;await changeTable(Number(b.dataset.doomStep)>0?"doomAdd":"doomSpend",{amount:1});}));}
+}

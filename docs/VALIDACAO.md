@@ -1,4 +1,4 @@
-# Homologação 0.1.0 — Foundry VTT 14.365
+# Homologação 0.2.0 — Foundry VTT 14.365
 
 Estado desta versão: testes automatizados de lógica e registro em API simulada executados. Não equivale a uma execução real do Foundry. Use um mundo exclusivamente de teste.
 
@@ -12,7 +12,7 @@ Estado desta versão: testes automatizados de lógica e registro em API simulada
 - [ ] Em duas sessões de navegador (Mestre e Jogador), testar pedido de teste e gasto de recurso compartilhado. Conferir mensagens públicas, privadas e cegas; jogador não deve acessar dados do mestre.
 - [ ] Combate com pelo menos três atores: rolar D66, ordenar ascendente, testar nova iniciativa em empate; em configuração alternativa, conferir valores únicos de 1–10, troca no início de combate, ações por rodada.
 - [ ] Rolar ataque e defesa; testar alcance, cobertura, armadura, dano, horror, quebra de Corpo/Mente, recuperação, munição, condições, D66, magia, rituais e custos.
-- [ ] Testar Central do Mestre: Perdição, dados de equipe, progressos, contagem regressiva, trevas, solicitação de teste, reset de sessão e compêndios vazios.
+- [ ] Testar Central do Mestre: Perdição, dados de equipe, progressos, contagem regressiva, trevas, solicitação de teste, reset de sessão e compêndios preenchidos.
 - [ ] Ativar Dice So Nice em versão compatível com Foundry 14.365; visualizar os três estilos e conferir a face de sucesso. Rolar novamente sem o módulo.
 - [ ] Ativar Tokenizer; clicar no retrato de ator e confirmar a abertura e gravação de retrato/token. Desativar e verificar fallback do seletor nativo.
 - [ ] Ativar Quick Upload; confirmar upload de retrato e textura de token na ficha. Conferir permissões/pastas de upload e as versões dos módulos.
@@ -31,3 +31,14 @@ Não foram verificadas as versões atuais dos três módulos mediante instalaç�
 3. Conferir todos os links do manifesto e conceder ao GitHub Actions a permissão de escrita necessária para criação de releases.
 4. Atualizar o manifesto e o ZIP versionado no repositório, criar tag correspondente à versão ou acionar o workflow **Release Foundry package**.
 5. Confirmar que o manifesto bruto e o ZIP versionado são acessíveis publicamente e que o campo Manifest URL permite instalar o sistema em um Foundry limpo. Se o workflow executar, conferir os assets da GitHub Release.
+
+
+## Regressões 0.2.0
+- [ ] Verificar checkboxes lado a lado, incluindo ficha de item, diálogo de Horror e criatura.
+- [ ] Clicar com esquerdo/direito e dar duplo clique, com limites min/max e número fracionário (peso); confirmar a gravação.
+- [ ] Verificar os ícones de controle e fechamento de todas as janelas.
+- [ ] Abrir o mundo como GM; conferir os 16 compêndios e pasta de macros; repetir a macro e confirmar que não duplica dados.
+- [ ] Arrastar uma criatura do bestiário para o mundo; conferir ataques, atributos, Corpo e habilidades de Perdição. Repetir com NPC humano.
+- [ ] Verificar que fichas não oferecem atalhos do mestre; conferir que macros do mestre não ficam disponíveis a jogadores.
+- [ ] Conferir o contador separado de Perdição e Central sincronizados com rolagens e uso de poderes.
+- [ ] Testar com e sem Dice So Nice, Quick Upload, DFreds Droppables e Tokenizer, individualmente.

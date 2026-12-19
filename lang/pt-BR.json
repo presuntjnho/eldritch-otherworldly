@@ -122,7 +122,7 @@
       "supply": "Suprimento",
       "modifier": "Modificador",
       "modifierScope": "Escopo (chave da regra)",
-      "doom": "Custo de Doom",
+      "doom": "Custo de Perdição",
       "threshold": "Sucessos mínimos",
       "ritualCost": "Custo total do ritual",
       "perSession": "Uma vez por sessão",
@@ -159,7 +159,9 @@
       "eldritchFavour": "Favor sobrenatural",
       "psychologist": "Psicólogo",
       "herbalist": "Herbalista",
-      "battleHardened": "Veterano de combate"
+      "battleHardened": "Veterano de combate",
+      "mindMax": "Mente máxima",
+      "healingFormula": "Tempo de recuperação (fórmula)"
     },
     "tabs": {
       "stats": "Atributos e perícias",
@@ -172,7 +174,7 @@
       "notes": "Anotações",
       "traits": "Características",
       "attacks": "Ataques",
-      "doom": "Poderes de Doom",
+      "doom": "Poderes de Perdição",
       "combat": "Combate"
     },
     "actions": {
@@ -222,11 +224,12 @@
       "willMind": "Recuperar 1 Mente",
       "unarmed": "Ataque desarmado",
       "resistMagic": "Resistir à magia",
-      "xpRecover": "Tratar sequela (20 XP)"
+      "xpRecover": "Tratar sequela (20 XP)",
+      "add": "Adicionar"
     },
     "gm": {
       "title": "Central do Mestre",
-      "doom": "Doom",
+      "doom": "Perdição (Doom)",
       "team": "Dados de equipe",
       "capacity": "Tamanho da equipe",
       "clock": "Novo contador",
@@ -359,7 +362,7 @@
       "gmDamage": "O mestre deve aplicar o dano.",
       "fuel": "O preço mágico deve totalizar um número par de Dano e Horror.",
       "team": "Reserva de equipe insuficiente ou cheia.",
-      "doom": "Doom insuficiente ou nenhum mestre conectado.",
+      "doom": "Perdição insuficiente ou nenhum mestre conectado.",
       "cards": "As cartas comportam até dez participantes. Escolha D66 nas configurações.",
       "initiative": "Não há iniciativa única disponível.",
       "swap": "Troca disponível no início da rodada, antes de agir.",
