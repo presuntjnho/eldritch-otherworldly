@@ -1,4 +1,4 @@
-# Homologação 0.3.0 — Foundry VTT 14.365
+# Homologação 0.4.0 — Foundry VTT 14.365
 
 Estado desta versão: testes automatizados de lógica e registro em API simulada executados. Não equivale a uma execução real do Foundry. Use um mundo exclusivamente de teste.
 
@@ -49,3 +49,10 @@ Não foram verificadas as versões atuais dos três módulos mediante instalaç�
 - [ ] Na Central do Mestre, percorrer as quatro abas, selecionar um ator e verificar todas as ações de macros.
 - [ ] Gerar um investigador de cada faixa etária, usando distribuição sugerida, aleatória e manual; testar rejeição de distribuição inválida, seleção de talento/contato, propriedade do jogador, Corpo e Mente. Cancelar antes da última confirmação deve deixar o mundo inalterado.
 - [ ] Atualizar um mundo 0.2.0 e verificar a nova macro sem duplicação dos compêndios ou perda de atores.
+
+## Regressões 0.4.0
+- [ ] Conferir os 17 compêndios, descrições, campos de arma/serviço/artefato e 72 efeitos.
+- [ ] Atualizar mundo 0.3.0; verificar enriquecimento de registros já existentes, sem substituir descrições próprias.
+- [ ] Confirmar migração de contato/dívida antigos para itens na Identidade, sem duplicação.
+- [ ] Arrastar efeito para ficha, testar ativação/desativação e escopo de atributo/perícia. Conferir efeitos narrativos manualmente.
+- [ ] Verificar Riqueza em Equipamentos, Armaduras em Ataques e nomes das abas.

@@ -32,7 +32,7 @@ export class Creature extends base{
  prepareDerivedData(){this.body.value=clamp(this.body.value,0,this.body.max);}
 }
 class Entry extends base {
- static defineSchema(){return {description:str(),key:str(),active:bool(true),equipped:bool(false),modifier:num(0,-20,20),modifierScope:str(),cost:num(0),bonus:num(0,-20,20),harm:num(0),horror:num(0),range:num(0,0,20),ranged:bool(),automatic:bool(),shots:num(0,0,3),reloads:num(0),supply:num(0),quantity:num(1),weight:new f.NumberField({initial:1,min:0}),armor:num(0),doom:num(0),threshold:num(1,1,100),ritualCost:num(1,1,100),skill:str(),effect:str(),bonusEffect:str(),uses:num(0),maxUses:num(0),perSession:bool(),used:bool(),healDays:num(0),healingFormula:str(),fatal:str(),permanent:bool(),reference:str()};}
+ static defineSchema(){return {description:str(),key:str(),active:bool(true),equipped:bool(false),modifier:num(0,-20,20),modifierScope:str(),cost:num(0),costMax:num(0),blast:num(0),bonus:num(0,-20,20),harm:num(0),horror:num(0),range:num(0,0,20),ranged:bool(),automatic:bool(),shots:num(0,0,3),reloads:num(0),supply:num(0),quantity:num(1),weight:new f.NumberField({initial:1,min:0}),armor:num(0),doom:num(0),threshold:num(1,1,100),ritualCost:num(1,1,100),skill:str(),effect:str(),bonusEffect:str(),duration:str(),form:str(),power:str(),curse:str(),limitation:str(),uses:num(0),maxUses:num(0),perSession:bool(),used:bool(),healDays:num(0),healingFormula:str(),fatal:str(),permanent:bool(),reference:str()};}
 }
 export const ACTOR_MODELS={investigator:Investigator,npc:NPC,creature:Creature};
 export const ITEM_MODELS=Object.fromEntries(TYPES.map(t=>[t,class extends Entry{}]));

@@ -1,7 +1,7 @@
 import {CATALOG, localization} from "./catalog.mjs";
 import {ID} from "./rules.mjs";
 import {L,tr,warn} from "./ui.mjs";
-export const CATALOG_VERSION=1;
+export const CATALOG_VERSION=2;
 export const MACROS=[
  ["central","Central do Mestre","GM console","icons/svg/eye.svg"],
  ["createInvestigator","Gerar investigador","Create investigator","icons/svg/mystery-man.svg"],
@@ -19,6 +19,50 @@ export const MACROS=[
 export function registerCatalogSetting(){
  game.settings.register(ID,"catalogVersion",{scope:"world",config:false,type:Number,default:0});
 }
+// Update only unfilled annotations and newly introduced fields. Never overwrite player edits.
+export function itemEnrichment(doc,source){
+ const patch={_id:doc.id};
+ if(!source||doc.type!==source.type)return patch;
+ for(const k of ["description","effect","bonusEffect","reference","healingFormula","fatal","form","power","curse","limitation","duration","blast","costMax"]){
+  const value=source.system?.[k],current=doc.system?.[k];
+  if(value!==undefined&&value!==""&&value!==0&&(current===undefined||current===null||current===""||current===0||(k==="description"&&current===doc.system?.reference)))patch["system."+k]=value;
+ }
+ return patch;
+}
+const byCatalogKey=new Map(CATALOG.flatMap(([k,,,type,rows])=>type==="Item"?rows.map((r,i)=>[k+":"+i,r]):[]));
+const flatRows=CATALOG.flatMap(([, , ,type,rows])=>type==="Item"?rows:rows.flatMap(r=>r.items??[]));
+function sourceFor(doc,pt){
+ const key=doc.getFlag?.(ID,"catalogKey"),row=byCatalogKey.get(key)??flatRows.find(r=>r.type===doc.type&&(r.pt===doc.name||r.en===doc.name)&&r.system.reference===doc.system.reference);
+ return row?localization(row,pt):null;
+}
+async function enrichEmbedded(actor,pt,sourceItems=[]){
+ const updates=actor.items.map(doc=>{
+  const source=sourceItems.find(i=>i.type===doc.type&&i.name===doc.name)??sourceFor(doc,pt);
+  return itemEnrichment(doc,source);
+ }).filter(p=>Object.keys(p).length>1);
+ if(updates.length)await actor.updateEmbeddedDocuments("Item",updates);
+ return updates.length;
+}
+export function legacyIdentityItems(actor,pt){
+ if(!["investigator","npc"].includes(actor.type)||actor.getFlag?.(ID,"identityMigrated"))return [];
+ const docs=[];
+ for(const type of ["contact","debt"]){
+  const value=String(actor.system?.[type]??"").trim();if(!value)continue;
+  if(actor.items.some(i=>i.type===type&&(i.name===value||i.system.description===value||i.getFlag?.(ID,"legacyIdentity")===type)))continue;
+  docs.push({name:type==="contact"?value:(pt?"Dívida":"Debt"),type,system:{description:value},flags:{[ID]:{legacyIdentity:type}}});
+ }
+ return docs;
+}
+async function enrichWorld(pt){
+ const items=game.items.map(d=>itemEnrichment(d,sourceFor(d,pt))).filter(p=>Object.keys(p).length>1);
+ if(items.length)await CONFIG.Item.documentClass.updateDocuments(items);
+ for(const actor of game.actors){
+  await enrichEmbedded(actor,pt);
+  const docs=legacyIdentityItems(actor,pt);
+  if(docs.length)await actor.createEmbeddedDocuments("Item",docs);
+  if(["investigator","npc"].includes(actor.type)&&!actor.getFlag(ID,"identityMigrated"))await actor.setFlag(ID,"identityMigrated",true);
+ }
+}
 let provisionPromise;
 export async function provisionCatalog({force=false}={}){
  if(!game.user.isGM||game.users.activeGM?.id&&game.users.activeGM.id!==game.user.id)return;
@@ -26,7 +70,7 @@ export async function provisionCatalog({force=false}={}){
  if(!force&&game.settings.get(ID,"catalogVersion")>=CATALOG_VERSION)return provisionMacros();
  provisionPromise=(async()=>{
   const pt=game.i18n.lang?.startsWith("pt"),compendium=foundry.documents.collections.CompendiumCollection;
-  let created=0,errors=[];
+  let created=0,updated=0,errors=[];
   for(const [key,ptLabel,enLabel,type,rows] of CATALOG){
    try{
     const id="eldritch-"+key;let pack=game.packs.get("world."+id);
@@ -36,20 +80,29 @@ export async function provisionCatalog({force=false}={}){
      const existing=await pack.getDocuments();
      const keys=new Set(existing.map(d=>d.getFlag(ID,"catalogKey")).filter(Boolean));
      const byName=new Set(existing.map(d=>d.name));
-     const docs=rows.map((row,i)=>{
+     const all=rows.map((row,i)=>{
       const source=localization(row,pt);
-      return {...source,img:type==="Actor"?"icons/svg/mystery-man.svg":{weapon:"icons/svg/sword.svg",armor:"icons/svg/shield.svg",spell:"icons/svg/sun.svg",ritual:"icons/svg/circle.svg",fear:"icons/svg/terror.svg",injury:"icons/svg/blood.svg",trauma:"icons/svg/daze.svg",gift:"icons/svg/aura.svg",talent:"icons/svg/star.svg",ability:"icons/svg/lightning.svg",gear:"icons/svg/item-bag.svg",artifact:"icons/svg/diamond.svg",contact:"icons/svg/mystery-man.svg"}[source.type]||"icons/svg/item-bag.svg",flags:{[ID]:{catalogKey:key+":"+i}}};
-     }).filter(d=>!keys.has(d.flags[ID].catalogKey)&&!byName.has(d.name));
+      return {...source,img:type==="Actor"?"icons/svg/mystery-man.svg":{weapon:"icons/svg/sword.svg",armor:"icons/svg/shield.svg",spell:"icons/svg/sun.svg",ritual:"icons/svg/circle.svg",fear:"icons/svg/terror.svg",injury:"icons/svg/blood.svg",trauma:"icons/svg/daze.svg",gift:"icons/svg/aura.svg",talent:"icons/svg/star.svg",ability:"icons/svg/lightning.svg",gear:"icons/svg/item-bag.svg",artifact:"icons/svg/diamond.svg",contact:"icons/svg/mystery-man.svg",effect:"icons/svg/aura.svg"}[source.type]||"icons/svg/item-bag.svg",flags:{[ID]:{catalogKey:key+":"+i}}};
+     });
+     const docs=all.filter(d=>!keys.has(d.flags[ID].catalogKey)&&!byName.has(d.name));
      const cls=pack.documentClass??CONFIG[type].documentClass;
      if(docs.length){await cls.createDocuments(docs,{pack:pack.collection});created+=docs.length;}
+     if(type==="Item"){
+      const patches=existing.map(d=>itemEnrichment(d,all.find(x=>x.flags[ID].catalogKey===d.getFlag(ID,"catalogKey")||x.name===d.name))).filter(p=>Object.keys(p).length>1);
+      if(patches.length){await cls.updateDocuments(patches,{pack:pack.collection});updated+=patches.length;}
+     }else for(const actor of existing){
+      const source=all.find(x=>x.flags[ID].catalogKey===actor.getFlag(ID,"catalogKey")||x.name===actor.name);
+      if(source)updated+=await enrichEmbedded(actor,pt,source.items??[]);
+     }
     }finally{if(locked)await pack.configure({locked:true});}
    }catch(e){errors.push(key);console.error(ID,"Catalog",key,e);}
   }
+  try{await enrichWorld(pt);}catch(e){errors.push("world-items");console.error(ID,"World item enrichment",e);}
   try{await provisionMacros(pt);}catch(e){errors.push("macros");console.error(ID,"Macros",e);}
   if(!errors.length)await game.settings.set(ID,"catalogVersion",CATALOG_VERSION);
   if(errors.length)warn(tr("Eldritch: some packs could not be populated. Re-run Install compendia. "+errors.join(", "),"Eldritch: alguns compêndios falharam. Execute novamente Instalar compêndios. "+errors.join(", ")));
-  else if(created||force)ui.notifications.info(tr("Eldritch compendia and GM macros ready. "+created+" records added.","Compêndios e macros do mestre prontos. "+created+" registros adicionados."));
-  return {created,errors};
+  else if(created||updated||force)ui.notifications.info(tr("Eldritch compendia and GM macros ready. "+created+" records added; "+updated+" enriched.","Compêndios e macros do mestre prontos. "+created+" registros adicionados; "+updated+" enriquecidos."));
+  return {created,updated,errors};
  })();
  try{return await provisionPromise;}finally{provisionPromise=null;}
 }

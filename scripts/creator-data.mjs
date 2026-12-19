@@ -35,7 +35,7 @@ export function allocationCheck(attributes,skills,ageGroup,keyAttribute,keySkill
 export function investigatorData({name,age,ageGroup,keyAttribute,keySkill,wealth,attributes,skills,background,appearance,motivation,darkness,memento,contact,items,ownerId,ownerLevel=3}){
  if(!String(name??"").trim()||ageCategory(age)!==ageGroup||!Number.isInteger(wealth)||wealth<1||wealth>12||!allocationCheck(attributes,skills,ageGroup,keyAttribute,keySkill).valid)throw new Error("Invalid investigator creation data");
  if(!Array.isArray(items)||items.filter(i=>i.type==="talent").length!==1||items.filter(i=>i.type==="contact").length!==1)throw new Error("Investigator requires one talent and one contact");
- const system={age,ageGroup,keyAttribute,keySkill,wealth,wealthPeak:wealth,capital:capitalFor(wealth),attributes,skills,background,appearance,motivation,darkness,memento,contact,creation:false,luck:6,focus:0,xp:0,body:{permanent:0},mind:{permanent:0}};
+ const system={age,ageGroup,keyAttribute,keySkill,wealth,wealthPeak:wealth,capital:capitalFor(wealth),attributes,skills,background,appearance,motivation,darkness,memento,contact:"",creation:false,luck:6,focus:0,xp:0,body:{permanent:0},mind:{permanent:0}};
  const maximum=stats(system,items);
  system.body={value:maximum.body,max:maximum.body,permanent:0};
  system.mind={value:maximum.mind,max:maximum.mind,permanent:0};

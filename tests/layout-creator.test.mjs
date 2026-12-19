@@ -43,8 +43,8 @@ test("all actor sheets retain single-row attribute grids and move combat and wea
  assert.match(css,/\.eld-attribute-scroll\{overflow-x:auto/);
  assert.match(tpl,/aria-orientation="vertical"/);
  assert.match(tpl,/\{\{#if attacks\}\}[\s\S]*?ELD\.tabs\.combat/);
- assert.equal((sheet.match(/\["attacks",\["weapon"\]\]/g)||[]).length,3);
- assert.equal((sheet.match(/\["gear",\["armor","gear"\]\]/g)||[]).length,2);
+ assert.equal((sheet.match(/\["attacks",\["weapon","armor"\]\]/g)||[]).length,3);
+ assert.equal((sheet.match(/\["gear",\["gear"\]\]/g)||[]).length,2);
 });
 test("Central's side tabs expose all dedicated GM macro actions",()=>{
  const gm=read("templates/gm.hbs"),macros=read("scripts/compendia.mjs");

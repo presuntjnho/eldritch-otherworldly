@@ -2,7 +2,7 @@
 
 Implementação comunitária **não oficial**, gratuita, de Eldritch: An Otherworldly RPG para Foundry VTT. Desenvolvida para as regras essenciais da edição Core Rules v1.2. Projeto de Mestre Presuntjnho.
 
-**0.3.0 — versão experimental.** Alvo: Foundry VTT 14.365. O código e as mecânicas isoladas foram verificados automaticamente; a execução no Foundry e os módulos opcionais ainda precisam de homologação em uma mesa de teste.
+**0.4.0 — versão experimental.** Alvo: Foundry VTT 14.365. O código e as mecânicas isoladas foram verificados automaticamente; a execução no Foundry e os módulos opcionais ainda precisam de homologação em uma mesa de teste.
 
 ## Instalação local
 
@@ -19,15 +19,15 @@ O manifesto está na branch principal; ele aponta para o pacote ZIP versionado e
 
 ## Uso
 
-- **Navegação**: as fichas e a Central do Mestre usam abas laterais. Os quatro atributos humanos (com suas perícias) e os três atributos de criaturas permanecem em uma única linha; em janelas muito estreitas há rolagem horizontal. As armas e todos os controles de combate estão em Ataques.
+- **Navegação**: as fichas e a Central do Mestre usam abas laterais. Os quatro atributos humanos (com suas perícias) e os três atributos de criaturas permanecem em uma única linha; em janelas muito estreitas há rolagem horizontal. Armas, armaduras e controles de combate ficam em Ataques; Riqueza e Capital em Equipamentos; Contatos e Dívidas são itens em Identidade. Talentos e Habilidades, Magias, Rituais e Artefatos e Efeitos têm abas próprias.
 - **Investigadores**: atributos e perícias clicáveis, Corpo, Mente, Sorte, Foco, identidade, talentos, contatos, equipamento, magia, condições e anotações.
 - **NPCs**: atributos e perícias, capacidades, equipamento, magia, condições e anotações.
 - **Criaturas/entidades**: Potência, Mobilidade e Observação, Corpo, ataques, poderes de Perdição, características, magia e condições.
 - **Testes**: escolha modificadores e oposição; o cartão do chat apresenta os dados, sinaliza sucessos e permite selecionar os dados que serão forçados. Finalize a rolagem para resolver seus efeitos. O teste sem dados falha automaticamente, salvo sucessos automáticos aplicáveis.
-- **Mestre**: abra a Central do Mestre pela pasta de macros Eldritch · Mestre ou por macro: `game.eldritch.openGM()`. Gerencie Perdição, dados de trabalho em equipe, contadores, pedidos de teste, dano/horror, trevas e referências D66. Todas as macros têm acesso pela Central, agrupadas em Visão geral, Atores, Contadores e Ferramentas. A pasta de macros Eldritch · Mestre continua disponível para atalhos existentes. O sistema provisiona os 16 compêndios do mundo sem substituir documentos existentes.
+- **Mestre**: abra a Central do Mestre pela pasta de macros Eldritch · Mestre ou por macro: `game.eldritch.openGM()`. Gerencie Perdição, dados de trabalho em equipe, contadores, pedidos de teste, dano/horror, trevas e referências D66. Todas as macros têm acesso pela Central, agrupadas em Visão geral, Atores, Contadores e Ferramentas. A pasta de macros Eldritch · Mestre continua disponível para atalhos existentes. O sistema provisiona os 17 compêndios do mundo sem substituir documentos existentes.
 - **Gerar investigador**: na Central do Mestre, clique em Gerar investigador. Escolha nome, idade, atributo/perícia-chave, Riqueza e jogador proprietário (opcional). Ajuste a distribuição sugerida ou aleatória; o assistente valida os limites e os pontos por faixa etária. Complete a identidade, selecione um talento e um contato. A ficha é criada apenas ao confirmar a terceira etapa, com Corpo, Mente, Sorte e Capital inicializados. Os campos narrativos podem ser completados depois.
 - **Combate**: use o rastreador nativo com D66 ascendente (empates rerrolados). Configure a alternativa de cartas de 1–10, ações rápidas/lentas, munição, condições e opções de campanha nas configurações do sistema.
-- **Itens**: crie armas, armaduras, equipamentos, talentos, feitiços, rituais, artefatos, contatos, capacidades, ferimentos, traumas, dádivas, dívidas e medos. As fichas aceitam valores e descrições próprias.
+- **Itens**: crie armas, armaduras, equipamentos, talentos, feitiços, rituais, artefatos, contatos, capacidades, ferimentos, traumas, dádivas, dívidas e medos. As fichas aceitam valores e descrições próprias. Efeitos são itens ativáveis, com duração, modificador e escopo de teste. Descrições e campos de referência são resumos independentes e dados mecânicos das tabelas do livro; formas de artefatos não possuem poder, maldição ou limitação predeterminados. Escolha essas opções na ficha do artefato. A atualização preenche descrições ausentes dos registros conhecidos, sem apagar textos personalizados; contato e dívida legados são preservados como itens em Identidade.
 - **Imagens**: clique no retrato para abrir o Tokenizer quando disponível. A seleção de imagem nativa é o fallback. As imagens de retrato/item/token possuem os atributos usuais de edição para integração com Quick Upload.
 - **Dados 3D**: com Dice So Nice ativo, procure os conjuntos Eldritch Bone/Osso, Veil/Véu e Abyss/Abismo nas configurações do módulo. Os testes usam dados d6 nativos; o seis é a face de sucesso.
 
@@ -58,7 +58,7 @@ Free, unofficial community Foundry VTT system targeting 14.365, based on Core Ru
 - Checkboxes com um único indicador alinhado. Botões nativos de janela mantêm fonte e estilo Foundry.
 - Retrato com marcação padrão `data-edit="img"` e ação de edição; Tokenizer opcional, seletor nativo como fallback. Quick Upload e DFreds Droppables opcionais. Sem Dice So Nice, a rolagem usa `foundry.dice.Roll` nativa.
 - As ações do mestre não aparecem mais na ficha. Pasta de macros exclusivamente do mestre, incluindo contador de Perdição, Central, pedidos de testes, dano/Horror, tabelas, perigos, Escuridão, iniciativa e instalação dos compêndios.
-- 16 compêndios do mundo são instalados automaticamente pelo GM ativo na primeira entrada, com flag de versão e uma macro de reinstalação idempotente. Não sobrescrevem documentos já existentes.
+- 17 compêndios do mundo são instalados automaticamente pelo GM ativo na primeira entrada, com flag de versão e uma macro de reinstalação idempotente. Não sobrescrevem documentos já existentes.
 - Bestiário: 23 perfis mecânicos de criaturas e 15 tipos de adversários humanos das páginas 45–54, com valores, habilidades, ataques e custos de Perdição; sem ilustrações ou prosa oficial. Algumas categorias de criaturas recebem nomes descritivos independentes. Os efeitos de narrativa e exceções específicas continuam sujeitos à adjudicação do mestre.
 - A categoria Artefatos oferece formas editáveis (p. 38–39). Determine poder, maldição e limite conforme o livro; os itens não são artefatos oficiais completos.
 

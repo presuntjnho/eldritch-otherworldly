@@ -5,21 +5,22 @@ import {changeTable,state as tableState} from "./gm.mjs";
 const {api,sheets}=foundry.applications;
 import {wireNumericControls} from "./numeric.mjs";
 import {CATALOG} from "./catalog.mjs";
+import {ARTIFACT_POWERS,ARTIFACT_CURSES,ARTIFACT_LIMITS} from "./catalog-details.mjs";
 const tpl=(name)=>`systems/${ID}/templates/${name}.hbs`;
 export const itemTypes=type=>({
- investigator:[["identity",[]],["talents",["talent","contact","ability"]],["attacks",["weapon"]],["gear",["armor","gear"]],["magic",["spell","ritual","artifact"]],["conditions",["fear","injury","trauma","gift","debt"]],["notes",[]]],
- npc:[["identity",[]],["abilities",["ability","talent","contact"]],["attacks",["weapon"]],["doom",["ability"]],["gear",["armor","gear"]],["magic",["spell","ritual","artifact"]],["conditions",["fear","injury","trauma","gift","debt"]],["notes",[]]],
- creature:[["traits",["ability"]],["attacks",["weapon"]],["doom",["ability"]],["magic",["spell","ritual","artifact"]],["conditions",["injury","fear","gift"]],["notes",[]]]
+ investigator:[["identity",["contact","debt"]],["talents",["talent","ability"]],["attacks",["weapon","armor"]],["gear",["gear"]],["magic",["spell","ritual","artifact"]],["conditions",["fear","injury","trauma","gift"]],["effects",["effect"]],["notes",[]]],
+ npc:[["identity",["contact","debt"]],["abilities",["ability","talent"]],["attacks",["weapon","armor"]],["doom",["ability"]],["gear",["gear"]],["magic",["spell","ritual","artifact"]],["conditions",["fear","injury","trauma","gift"]],["effects",["effect"]],["notes",[]]],
+ creature:[["traits",["ability"]],["attacks",["weapon","armor"]],["doom",["ability"]],["magic",["spell","ritual","artifact"]],["conditions",["injury","fear","gift"]],["effects",["effect"]],["notes",[]]]
 }[type]);
-const typeIcons={weapon:"fa-crosshairs",armor:"fa-shield-halved",gear:"fa-box",talent:"fa-star",spell:"fa-wand-sparkles",ritual:"fa-circle-nodes",artifact:"fa-gem",contact:"fa-address-book",ability:"fa-bolt",injury:"fa-bandage",trauma:"fa-brain",gift:"fa-eye",debt:"fa-file-invoice",fear:"fa-ghost"};
+const typeIcons={weapon:"fa-crosshairs",armor:"fa-shield-halved",gear:"fa-box",talent:"fa-star",spell:"fa-wand-sparkles",ritual:"fa-circle-nodes",artifact:"fa-gem",contact:"fa-address-book",ability:"fa-bolt",injury:"fa-bandage",trauma:"fa-brain",gift:"fa-eye",debt:"fa-file-invoice",fear:"fa-ghost",effect:"fa-wand-magic-sparkles"};
 const legacyTalentKeys=["strong","agile","clever","empathetic","lucky","toughBody","strongMind","engineer","healer","martialArtist","intimidate","resolve","magicalAffinity","magicalFortitude","defensive","marksman","eldritchLore","silverTongued","hardened","nervesOfSteel","faith","pugilist","quickDraw","fleetOfFoot","eldritchFavour","psychologist","herbalist","battleHardened"];
 const talentKeys=[...new Set([...legacyTalentKeys,...CATALOG.find(x=>x[0]==="talents")[4].map(t=>t.system.key)])];
-const tabIcons={stats:"fa-chart-simple",identity:"fa-id-card",talents:"fa-star",abilities:"fa-bolt",attacks:"fa-crosshairs",gear:"fa-box",magic:"fa-wand-sparkles",conditions:"fa-heart-pulse",notes:"fa-note-sticky",traits:"fa-paw",doom:"fa-skull"};
+const tabIcons={stats:"fa-chart-simple",identity:"fa-id-card",talents:"fa-star",abilities:"fa-bolt",attacks:"fa-crosshairs",gear:"fa-box",magic:"fa-wand-sparkles",conditions:"fa-heart-pulse",notes:"fa-note-sticky",traits:"fa-paw",doom:"fa-skull",effects:"fa-wand-magic-sparkles"};
 const makeTab=(key,active)=>({key,label:L("tabs."+key),icon:tabIcons[key],active:key===active});
 function itemsBy(actor,types,tab){
  return types.map(type=>({type,label:label(type),icon:typeIcons[type],items:actor.items.filter(i=>i.type===type&&(!["creature","npc"].includes(actor.type)||type!=="ability"||(tab==="doom"?i.system.doom>0:i.system.doom===0))).sort((a,b)=>a.sort-b.sort).map(i=>({
  id:i.id,name:i.name,img:i.img,system:i.system,type:i.type,icon:typeIcons[type],rollable:["weapon","spell","ritual","ability"].includes(i.type),
- useable:["talent","gear","artifact","contact"].includes(i.type),wearable:["armor","weapon","gear"].includes(i.type),reloadable:i.type==="weapon"&&i.system.ranged,damage:i.type==="weapon",showSupply:i.system.supply>0,showDoom:i.system.doom>0,showHeal:["fear","injury","trauma"].includes(i.type),
+ useable:["talent","gear","artifact","contact"].includes(i.type),wearable:["armor","weapon","gear"].includes(i.type),toggleEffect:i.type==="effect",reloadable:i.type==="weapon"&&i.system.ranged,damage:i.type==="weapon",showSupply:i.system.supply>0,showDoom:i.system.doom>0,showHeal:["fear","injury","trauma"].includes(i.type),
  description:i.system.description||i.system.effect||"",details:i.type==="weapon"?`+${i.system.bonus} · ${L("labels.harm")} ${i.system.harm}${i.system.horror?" / "+L("labels.horror")+" "+i.system.horror:""}`:i.type==="armor"?`${L("labels.armor")} ${i.system.armor}`:i.type==="ritual"?`${i.system.threshold} / ${i.system.ritualCost}`:i.type==="injury"||i.type==="trauma"?`${i.system.healDays} ${L("labels.days")}`:i.system.reference||""
  }))}));
 }
@@ -108,18 +109,33 @@ export class EldritchItemSheet extends api.HandlebarsApplicationMixin(sheets.Ite
   const fields=[];
   const add=(k,type="number",min=0,max=100)=>fields.push({k,label:label(k),value:d[k],type,min,max,checked:!!d[k],isCheck:type==="checkbox",isSelect:type==="select",isText:type==="text"});
   const common=["gear","weapon","armor","artifact"].includes(t);
-  if(common){add("cost");add("quantity");add("weight");add("equipped","checkbox");}
+  const selectionRows=(key,current)=>{
+   if(["form","power","curse","limitation"].includes(key)){
+    const pt=game.i18n.lang?.startsWith("pt");
+    const options=key==="form"?CATALOG.find(x=>x[0]==="artifacts")[4].map(r=>[pt?r.pt:r.en,pt?r.pt:r.en]):({power:ARTIFACT_POWERS,curse:ARTIFACT_CURSES,limitation:ARTIFACT_LIMITS}[key]).map(r=>[r[pt?2:1],r[0]+" · "+r[pt?2:1]+(r[pt?4:3]?" — "+r[pt?4:3]:"")]);
+    if(current&&!options.some(x=>x[0]===current))options.unshift([current,current]);
+    return [["",L("labels.none")],...options].map(([value,label])=>({value,label,selected:value===current}));
+   }
+   const single=[...Object.keys(ATTRS),...Object.keys(SKILLS),"might"];
+   const special=key==="modifierScope"?["all","physical","panic","defense","horror","spell","wealth","strength agility","wits empathy"]:[];
+   const choices=["",...single,...special];
+   if(current&&!choices.includes(current))choices.push(current);
+   return choices.map(value=>({value,label:value?value.split(" ").map(k=>label(k)).join(" + "):L("labels.none"),selected:value===current}));
+  };
+  if(common){add("cost");if(t==="gear")add("costMax");add("quantity");add("weight");add("equipped","checkbox");}
   if(["weapon","gear","spell","ritual","ability","artifact","talent"].includes(t))add("bonus","number",-20,20);
-  if(t==="ability"){add("harm");add("horror");} if(t==="weapon"){for(const k of ["harm","horror","range","shots","reloads"])add(k);add("ranged","checkbox");add("automatic","checkbox");}
+  if(t==="ability"){add("harm");add("horror");} if(t==="weapon"){for(const k of ["harm","horror","range","shots","reloads","blast"])add(k);add("ranged","checkbox");add("automatic","checkbox");}
   if(t==="armor")add("armor");
   if(["gear","artifact"].includes(t))add("supply");
-  if(["spell","ritual","ability","talent","armor","injury","trauma","fear","gift","artifact"].includes(t)){add("modifier","number",-20,20);add("modifierScope","text");}
-  if(["ability","weapon","spell"].includes(t))add("doom");
-  if(["ritual","ability"].includes(t)){add("skill","text");if(t==="ritual"){add("threshold");add("ritualCost");}}
+  if(["spell","ritual","ability","talent","armor","injury","trauma","fear","gift","artifact","effect","gear"].includes(t)){add("modifier","number",-20,20);add("modifierScope","select");}
+  if(["ability","weapon","spell","effect","ritual"].includes(t))add("doom");
+  if(["ritual","ability","gear","artifact","effect","weapon","spell","talent"].includes(t)){add("skill","select");if(t==="ritual"){add("threshold");add("ritualCost");}}
   if(["talent","spell","artifact","gear","contact","ability"].includes(t)){add("perSession","checkbox");add("used","checkbox");add("maxUses");add("uses");}
+  if(t==="effect")add("duration","text");
+  if(t==="artifact"){for(const k of ["form","power","curse","limitation"])add(k,"select");}
   if(["injury","trauma"].includes(t)){add("healDays");add("healingFormula","text");add("fatal","text");add("permanent","checkbox");}
   add("active","checkbox");add("reference","text");
-  return {...ctx,i,d,fields,isTalent:t==="talent",talentOptions:[{key:"",label:L("labels.custom"),selected:!d.key},...talentKeys.map(k=>({key:k,label:CATALOG.find(x=>x[0]==="talents")[4].find(x=>x.system.key===k)?.[game.i18n.lang?.startsWith("pt")?"pt":"en"]??label(k),selected:d.key===k}))],title:label(t)};
+  return {...ctx,i,d,fields:fields.map(f=>f.isSelect?{...f,options:selectionRows(f.k,f.value)}:f),isTalent:t==="talent",talentOptions:[{key:"",label:L("labels.custom"),selected:!d.key},...talentKeys.map(k=>({key:k,label:CATALOG.find(x=>x[0]==="talents")[4].find(x=>x.system.key===k)?.[game.i18n.lang?.startsWith("pt")?"pt":"en"]??label(k),selected:d.key===k}))],title:label(t)};
  }
  async _onRender(ctx,options){await super._onRender(ctx,options);wireNumericControls(this.element,game.i18n.lang);}
 }

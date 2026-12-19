@@ -8,7 +8,7 @@ export const ATTRS = {
 export const SKILLS=Object.fromEntries(Object.entries(ATTRS).flatMap(([a,ss])=>ss.map(s=>[s,a])));
 export const CREATURES=["might","mobility","observation"];
 export const CONDITIONS=["blessed","cursed","doomed","exhaustion","freezing","inebriated","hungry","clumsy","confused","doubtful","weakened","corrupted","prone","grappled","suppressed"];
-export const TYPES=["weapon","armor","gear","talent","spell","ritual","artifact","contact","ability","injury","trauma","gift","debt","fear"];
+export const TYPES=["weapon","armor","gear","talent","spell","ritual","artifact","contact","ability","injury","trauma","gift","debt","fear","effect"];
 export const clamp=(v,min=0,max=100)=>Math.max(min,Math.min(max,Math.trunc(Number(v)||0)));
 export const successes=values=>values.filter(v=>v===6).length;
 export const pool=(...terms)=>clamp(terms.reduce((n,x)=>n+(Number(x)||0),0),0,100);
@@ -45,9 +45,10 @@ export function conditionModifier(s,attribute,skill,kind,items=[]){
   if(s.darknessRevealed)m+=Number(s.darknessModifier)||0;
   if(kind==="horror")m+=Number(s.horrorModifier)||0;
   for(const it of items)if(it.system?.active!==false){
-    if(["injury","trauma","fear","armor","talent"].includes(it.type)){
+    if(["injury","trauma","fear","armor","talent","effect"].includes(it.type)){
       const d=it.system; if(it.type==="armor"&&!d.equipped)continue;
-      if(d.modifier&&(!d.modifierScope||String(d.modifierScope).split(/\s+/).some(k=>[attribute,skill,kind,"all"].includes(k))))m+=d.modifier;
+      if(it.type==="effect"&&CONDITIONS.includes(d.key)&&c[d.key])continue; // status already counted above
+      if(d.modifier&&(!d.modifierScope||String(d.modifierScope).split(/\s+/).some(k=>[attribute,skill,kind,"all"].includes(k)||k==="physical"&&["strength","agility"].includes(attribute)||k==="panic"&&skill!=="stamina")))m+=d.modifier;
     }
   }
   return m;

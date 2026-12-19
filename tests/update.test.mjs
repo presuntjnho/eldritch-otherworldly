@@ -4,9 +4,9 @@ import {CATALOG,localization,catalogCount} from "../scripts/catalog.mjs";
 import {adjustedNumber,wireNumericControls,NUMERIC_HINT} from "../scripts/numeric.mjs";
 import {readFile} from "node:fs/promises";
 const counts=catalogCount();
-test("sixteen populated compendium categories plus all 23 creature and 15 human mechanical profiles",()=>{
- assert.equal(CATALOG.length,16);assert.equal(counts.bestiary,23);assert.equal(counts.adversaries,15);
- assert.equal(counts.talents,56);assert.equal(counts.spells+counts.rituals,50);
+test("seventeen populated compendium categories plus all 23 creature and 15 human mechanical profiles",()=>{
+ assert.equal(CATALOG.length,17);assert.equal(counts.bestiary,23);assert.equal(counts.adversaries,15);
+ assert.equal(counts.effects,72);assert.equal(counts.talents,56);assert.equal(counts.spells+counts.rituals,50);
  for(const [key,,,type,rows] of CATALOG){
   assert.ok(rows.length>0,key);
   for(const r of rows){const data=localization(r,true);assert.ok(data.name);assert.ok(data.system.reference||data.system.notes);if(type==="Actor"){assert.ok(data.system.body.max);assert.ok(data.items);}}

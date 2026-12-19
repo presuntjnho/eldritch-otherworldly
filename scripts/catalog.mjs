@@ -1,5 +1,6 @@
 // Independent, data-only reference catalog. Entries contain numerical mechanics and short
 // functional annotations. The published descriptions, illustrations and adventure are not included.
+import {TALENT_DETAILS,GEAR_DETAILS,SERVICE_DETAILS,CONTACT_DETAILS,FEAR_DETAILS,INJURY_DETAILS,TRAUMA_DETAILS,GIFT_DETAILS,EFFECT_DETAILS,ARTIFACT_POWERS,ARTIFACT_CURSES,ARTIFACT_LIMITS,ADVERSARY_PT} from "./catalog-details.mjs";
 import {ID, d66values, tableEntry} from "./rules.mjs";
 const entry=(type,en,pt,p,system={})=>({type,en,pt,system:{...system,reference:system.reference??"Core Rules v1.2 · p. "+p}});
 const split=s=>s.split("|");
@@ -30,13 +31,13 @@ Two-handed improvised weapon|Arma improvisada de duas mãos|2|3|2|0
 Small improvised firearm|Arma de fogo improvisada pequena|1|2|2|1
 Large improvised firearm|Arma de fogo improvisada grande|2|3|3|2
 `);
-const weapons=weaponRows.map(([en,pt,b,h,c,r,a,blast])=>entry("weapon",en,pt,30,{bonus:+b,harm:+h,cost:+c,range:+r,ranged:+r>0,automatic:a==="1",effect:blast?"Blast / Explosão: "+blast:""}));
+const weapons=weaponRows.map(([en,pt,b,h,c,r,a,blast])=>entry("weapon",en,pt,30,{bonus:+b,harm:+h,cost:+c,range:+r,ranged:+r>0,automatic:a==="1",blast:+blast||0,localizedDescription:[`Attack bonus +${b}; Harm ${h}; cost ${c}. ${+r?"Range "+r+" zones. ":"Close combat. "}${a==="1"?"Automatic. ":""}${blast?"Blast "+blast+". ":""}${en==="Pocket pistol"?"Concealable; illicit; +1 against engaged targets.":""}`,`Bônus +${b}; Dano ${h}; custo ${c}. ${+r?"Alcance "+r+" zonas. ":"Combate próximo. "}${a==="1"?"Automática. ":""}${blast?"Explosão "+blast+". ":""}${en==="Pocket pistol"?"Ocultável; ilícita; +1 contra alvos engajados.":""}`]}));
 const armor=textRows(`
 Heavy leather coat|Casaco de couro grosso|1|0
 Leather armor|Armadura de couro|1|0
 Ancient armor|Armadura antiga|2|-1
 Diving suit|Traje de mergulho|3|-2
-`).map(([en,pt,armor,mod])=>entry("armor",en,pt,31,{armor:+armor,modifier:+mod,modifierScope:"strength agility"}));
+`).map(([en,pt,armor,mod])=>entry("armor",en,pt,31,{armor:+armor,modifier:+mod,modifierScope:"strength agility",localizedDescription:[`Absorbs ${armor} Harm. ${+mod?mod+" to Strength and Agility tests.":""}`,`Absorve ${armor} Dano. ${+mod?mod+" em testes de Força e Agilidade.":""}`]}));
 const gear=textRows(`
 Backpack|Mochila|1|0|0|
 Bandoleer|Bandoleira|1|0|0|
@@ -71,7 +72,7 @@ Telescope|Telescópio|4|0|0|
 Tools|Ferramentas|1|1|0|
 Token of faith|Símbolo de fé|1|1|0|will
 Writing supplies|Material de escrita|1|0|6|
-`).map(([en,pt,c,b,s,k])=>entry("gear",en,pt,31,{cost:+c,bonus:+b,supply:+s,skill:k,modifierScope:k}));
+`).map(([en,pt,c,b,s,k],i)=>entry("gear",en,pt,31,{cost:+c,bonus:+b,supply:+s,skill:k,modifierScope:k,localizedDescription:GEAR_DETAILS[i]}));
 const services=textRows(`
 Asylum|Sanatório|2
 Carriage ride|Viagem de carruagem|1
@@ -83,7 +84,7 @@ Telegram|Telegrama|1
 Letter|Carta|0
 Train passage|Passagem de trem|1
 Ship passage|Passagem de navio|1
-`).map(([en,pt,c])=>entry("gear",en,pt,32,{cost:+c,weight:0}));
+`).map(([en,pt,c],i)=>entry("gear",en,pt,32,{cost:+c,costMax:i>=8?2:+c,weight:0,localizedDescription:SERVICE_DETAILS[i]}));
 const contacts=textRows(`
 Alienist|Alienista
 Art dealer|Marchand
@@ -110,7 +111,7 @@ Thug|Capanga
 University|Universidade
 Urban guide|Guia urbano
 Writer|Escritor
-`).map(([en,pt])=>entry("contact",en,pt,33));
+`).map(([en,pt],i)=>entry("contact",en,pt,33,{localizedDescription:CONTACT_DETAILS[i]}));
 const talents=textRows(`
 Acrobatic|Acrobático|acrobatic|2|mobility|0
 Agile|Ágil|agile|0||0
@@ -168,7 +169,7 @@ Tough as nails|Casca-grossa|toughAsNails|2|fight|0
 Tough body|Corpo resistente|toughBody|0||0
 Tracker|Rastreador|tracker|1|observation|0
 Weapon training|Treino com armas|weaponTraining|1|fight shoot|0
-`).map(([en,pt,key,b,scope,once],i)=>entry("talent",en,pt,i<29?6:7,{key,perSession:once==="1",bonus:+b,modifierScope:scope,effect:b!=="0"?("± / "+b+" dice · "+scope):""}));
+`).map(([en,pt,key,b,scope,once],i)=>entry("talent",en,pt,i<29?6:7,{key,perSession:once==="1",bonus:+b,modifierScope:scope,localizedDescription:TALENT_DETAILS[i]}));
 const magicRows=textRows(`
 Abjure magic|Abjurar magia|0|0|0|0|0
 Alchemical transmutation|Transmutação alquímica|0|0|0|0|0
@@ -233,10 +234,10 @@ Observation and Strength +2; failure transforms caster|Observação e Força +2;
 Bind entity; fail gives entity +2|Prender entidade; falha concede +2 à entidade|Obedience / Obediência
 Weapon affects supernatural targets|Arma afeta alvos sobrenaturais|Harm +1
 Blessed condition (+1)|Condição Abençoado (+1)|Mind +1
-Blind foes in zone; +2 escape/attack|Cegar inimigos na zona; +2 fuga/ataque|1 extra turn
+Blind enemies in zone until their next turn ends; +2 to evade, flee or attack|Cega inimigos na zona até terminar o próximo turno deles; +2 para esquivar, fugir ou atacar|1 extra turn
 Caster Harm 1; target Harm 2|Conjurador Dano 1; alvo Dano 2|Harm 3
 Harm worldwide under moon +1|Dano sob a lua +1|+2
-One attribute +2 for scene; Doom +1|Um atributo +2 pela cena; Perdição +1|2 attributes
+Target gains +2 to one attribute for scene; Doom +1|Alvo recebe +2 em um atributo pela cena; Perdição +1|2 attributes
 Target Harm 4|Alvo Dano 4|Harm 5 or second target
 Vision of chosen location|Visão de local escolhido|Additional clue
 Mind +2|Mente +2|Mind +3
@@ -262,19 +263,19 @@ Locate clue, object or person|Localizar pista, objeto ou pessoa|Second finding
 Foresee imminent event|Antever acontecimento próximo|Mind +1
 Seal gate or dark force|Selar portal ou força sombria|
 Locate nearest gate or its former site|Localizar portal mais próximo ou seu antigo local|Mind +1
-All attributes +1; maintain hourly|Todos atributos +1; manter a cada hora|Blessed 1 day
+All attributes +1; test hourly to maintain; failure shatters will|Todos atributos +1; teste a cada hora para manter; falha despedaça a vontade|Blessed 1 day
 All enemies in zone: Harm 4|Inimigos na zona: Dano 4|Harm 5
 Max/current Mind +1; Horror resistance +2|Mente atual/máxima +1; resistir Horror +2|Mind +2
 Call spirit|Chamar espírito|Second spirit
-Call creature/person; otherworld target at −2|Chamar criatura/pessoa; alvo de outro mundo a −2|
-Ally can take 1 Harm/Horror for extra slow action once/round|Aliados podem sofrer 1 Dano/Horror por ação lenta extra uma vez/rodada|Action +1
+Call creature/person to caster location; otherworld target at −2|Chamar criatura/pessoa à localização do conjurador; alvo de outro mundo a −2|
+Caster and hearing allies may take 1 Harm or Horror for extra slow action once per round, for scene|Conjurador e aliados que ouvem podem sofrer 1 Dano ou Horror por ação lenta extra uma vez por rodada, pela cena|Action +1
 Dodge/defend +1|Esquiva/defesa +1|+2
 Absorb next 3 Harm|Absorver próximos 3 de Dano|4
 Absorb next 3 Horror|Absorver próximos 3 de Horror|4
 Target Harm 3|Alvo Dano 3|Target rolls −1
 Creature rolls −2 for scene|Testes da criatura −2 pela cena|−3
 `);
-const magic=magicRows.map(([en,pt,mod,th,c,h,hr],i)=>entry(+th?"ritual":"spell",en,pt,i<20?35:i<40?36:37,{modifier:+mod,threshold:+th||1,ritualCost:+c||1,harm:+h,horror:+hr,skill:+th?"occult":"",effect:spellEffects[i]?.[0]||"",bonusEffect:spellEffects[i]?.[2]||"",localizedEffect:spellEffects[i]}));
+const magic=magicRows.map(([en,pt,mod,th,c,h,hr],i)=>entry(+th?"ritual":"spell",en,pt,i<20?35:i<40?36:37,{modifier:+mod,threshold:+th||1,ritualCost:+c||1,harm:+h,horror:+hr,skill:+th?"occult":"",effect:spellEffects[i]?.[0]||"",bonusEffect:spellEffects[i]?.[2]||"",localizedEffect:spellEffects[i],localizedDescription:spellEffects[i]?.slice(0,2)}));
 const artifacts=textRows(`
 Book|Livro
 Musical instrument|Instrumento musical
@@ -312,22 +313,26 @@ Diary|Diário
 Map|Mapa
 Key|Chave
 Unknown device|Dispositivo desconhecido
-`).map(([en,pt],i)=>entry("artifact",en,pt,38,{reference:"Core Rules v1.2 · pp. 38–39 · D66 "+d66values()[i],maxUses:0}));
+`).map(([en,pt],i)=>entry("artifact",en,pt,38,{reference:"Core Rules v1.2 · pp. 38–39 · D66 "+d66values()[i],maxUses:0,localizedDescription:["Possible artefact form: "+en+". Choose its power, curse and limitation from page 39.","Forma possível de artefato: "+pt+". Defina poder, maldição e limitação pela página 39."],localizedForm:[en,pt]}));
 function outcomeEntries(type){
  const seen=new Set(),rows=[];
  for(const n of d66values()){
   const e=tableEntry(type,n);if(!e)continue;
   const key=e.en;if(type!=="gift"&&seen.has(key))continue;seen.add(key);
+  const detail=({fear:FEAR_DETAILS,injury:INJURY_DETAILS,trauma:TRAUMA_DETAILS,gift:GIFT_DETAILS}[type])[rows.length];
   const matches=d66values().filter(x=>tableEntry(type,x)?.en===e.en);
-  rows.push(entry(type,e.en,e.pt,e.page,{reference:"Core Rules v1.2 · p. "+e.page+" · D66 "+matches.join(", "),modifier:e.modifier||0,modifierScope:e.scope||"",healDays:Number(e.heal)||0,healingFormula:e.heal||"",fatal:e.fatal||""}));
+  rows.push(entry(type,e.en,e.pt,e.page,{reference:"Core Rules v1.2 · p. "+e.page+" · D66 "+matches.join(", "),modifier:e.modifier||0,modifierScope:e.scope||"",healDays:Number(e.heal)||0,healingFormula:e.heal||"",fatal:e.fatal||"",localizedDescription:detail}));
  }
  return rows;
 }
 const skills=s=>Object.fromEntries((s||"").split(" ").filter(Boolean).map(t=>{const [k,v]=t.split(":");return [k,+v]}));
 // Creature mechanical profiles, with generic localized names, formulas and reference pages.
 // Special effects are short GM notes, not reproduced descriptions. Unique adventure NPCs are excluded.
-const attack=(en,pt,h,hr,notes="")=>({en,pt,type:"weapon",system:{harm:h,horror:hr,effect:notes}});
-const ability=(en,pt,notes="",doom=0)=>({en,pt,type:"ability",system:{effect:notes,doom}});
+const attack=(en,pt,h,hr,notes="")=>({en,pt,type:"weapon",system:{harm:h,horror:hr,effect:notes,localizedDescription:[`${h} Harm; ${hr} Horror. ${notes}`,`${h} Dano; ${hr} Horror. ${ADVERSARY_PT[notes]??notes}`],localizedEffect:notes?[notes,ADVERSARY_PT[notes]??notes]:undefined}});
+const ability=(en,pt,notes="",doom=0)=>{
+ const info=notes?[notes,ADVERSARY_PT[notes]??notes]:en==="Shadow movement"?["Become shadow and vanish from sight.","Transforma-se em sombra e desaparece de vista."]:en==="Book magic"?["Cast magic from occult books and tomes.","Conjura magias de livros e tomos ocultos."]:[en,pt];
+ return {en,pt,type:"ability",system:{effect:info[0],doom,localizedDescription:info,localizedEffect:info}};
+};
 const doom=(en,pt,notes="")=>ability(en,pt,notes,1);
 const creature=(en,pt,p,m,mo,o,b,horror,greater,items,traits="")=>({en,pt,type:"creature",system:{attributes:{might:m,mobility:mo,observation:o},body:{value:b,max:b},frightening:horror!==null,greaterHorror:greater,horrorDifficulty:horror??0,classification:"creature",traits,notes:"Core Rules v1.2 · p. "+p},items:items.map(i=>({...i,system:{...i.system,reference:"Core Rules v1.2 · p. "+p}}))});
 const bestiary=[
@@ -376,6 +381,8 @@ const people=[
  npc("Unstable","Instável",47,[5,4,2,1],9,3,"fight:3 force:3 stamina:3",[ability("Unstoppable","Imparável","Stamina on physical break; recover Body; Horror"),doom("Berserk","Frenesi","+2 attacks")])
 ];
 const allAbilities=[...bestiary,...people].flatMap(a=>a.items.filter(i=>i.type==="ability").map(i=>({...i,en:a.en+" · "+i.en,pt:a.pt+" · "+i.pt})));
+const effectRows=EFFECT_DETAILS.map(([key,en,pt,ed,pd,mod,scope,page])=>entry("effect",en,pt,+page,{key,modifier:+mod,modifierScope:scope,duration:({exhaustion:"6 h",freezing:"1 scene",hungry:"1 day",clumsy:"6 h",confused:"6 h",doubtful:"6 h",weakened:"6 h",disease:"1 day (test)",sleepPoison:"6 h",paralysisPoison:"1 scene",fire:"1 round (test)"})[key]||"",localizedDescription:[ed,pd]}));
+const artifactEffects=[...ARTIFACT_POWERS.map(([code,en,pt,ed,pd])=>entry("effect","Artefact power · "+en,"Poder de artefato · "+pt,39,{reference:"Core Rules v1.2 · p. 39 · D66 "+code,localizedDescription:[ed,pd]})),...ARTIFACT_CURSES.map(([code,en,pt,ed,pd])=>entry("effect","Artefact curse · "+en,"Maldição de artefato · "+pt,39,{reference:"Core Rules v1.2 · p. 39 · D66 "+code,localizedDescription:[ed,pd]})),...ARTIFACT_LIMITS.map(([code,en,pt])=>entry("effect","Artefact limit · "+en,"Limitação de artefato · "+pt,39,{reference:"Core Rules v1.2 · p. 39 · D66 "+code,localizedDescription:[en,pt]}))];
 export const CATALOG=[
  ["spells","Magias","Spells","Item",magic.filter(x=>x.type==="spell")],
  ["rituals","Rituais","Rituals","Item",magic.filter(x=>x.type==="ritual")],
@@ -392,12 +399,17 @@ export const CATALOG=[
  ["abilities","Habilidades","Abilities","Item",allAbilities.filter(x=>!x.system.doom)],
  ["doom-powers","Poderes de Perdição","Doom powers","Item",allAbilities.filter(x=>x.system.doom)],
  ["bestiary","Bestiário","Bestiary","Actor",bestiary],
- ["adversaries","Adversários humanos","Human adversaries","Actor",people]
+ ["adversaries","Adversários humanos","Human adversaries","Actor",people],
+ ["effects","Efeitos","Effects","Item",[...effectRows,...artifactEffects]]
 ];
 export const catalogCount=()=>Object.fromEntries(CATALOG.map(([key,,,type,rows])=>[key,rows.length]));
 export function localization(row,pt){
  const {en,pt:translated,items,system,...other}=row;
- const {localizedEffect,...data}=system;
- if(localizedEffect){data.effect=localizedEffect[pt?1:0];data.bonusEffect=localizedEffect[2]||"";}
+ const {localizedEffect,localizedDescription,localizedForm,...data}=system;
+ if(localizedForm)data.form=localizedForm[pt?1:0];
+ if(localizedDescription)data.description=localizedDescription[pt?1:0];
+ if(row.type!=="creature"&&row.type!=="npc"&&!data.description)data.description=data.effect||((pt?translated:en)+" · "+data.reference);
+ if(localizedDescription&&!data.effect&&["talent","effect","contact","gear","fear","injury","trauma","gift"].includes(row.type))data.effect=data.description;
+ if(localizedEffect){data.effect=localizedEffect[pt?1:0];const bonus=localizedEffect[2]||"";data.bonusEffect=pt?bonus.replace(/Mind/g,"Mente").replace(/Body/g,"Corpo").replace(/Harm/g,"Dano").replace(/Doom/g,"Perdição").replace(/Will/g,"Vontade").replace(/Attack/g,"Ataque").replace(/Horror/g,"Horror").replace(/Block gate for 1 year/g,"Bloquear portal por 1 ano").replace(/1 extra turn/g,"1 turno extra").replace(/2 attributes/g,"2 atributos").replace(/or second target/g,"ou segundo alvo").replace(/Additional clue/g,"Pista adicional").replace(/No Horror/g,"Sem Horror").replace(/Larger \/ additional/g,"Maior / adicional").replace(/clues/g,"pistas").replace(/Potency/g,"Potência").replace(/Second finding/g,"Segundo achado").replace(/Blessed 1 day/g,"Abençoado por 1 dia").replace(/Second spirit/g,"Segundo espírito").replace(/Action/g,"Ação").replace(/Target rolls/g,"Testes do alvo"):bonus;}
  return {name:pt?translated:en,...other,system:data,...(items?{items:items.map(i=>localization(i,pt))}:{})};
 }

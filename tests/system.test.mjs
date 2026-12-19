@@ -37,4 +37,11 @@ test("system module imports and registers against a minimal Foundry API mock",as
  const human=CONFIG.Actor.dataModels.investigator.defineSchema();assert.ok(human.attributes.options.strength);assert.ok(human.skills.options.will);assert.ok(human.body.options.max);
  const creature=CONFIG.Actor.dataModels.creature.defineSchema();assert.ok(creature.attributes.options.might);assert.ok(!creature.skills);
  assert.ok(callbacks.has("renderChatMessageHTML"));assert.ok(callbacks.has("diceSoNiceReady"));
+ const {itemEnrichment,legacyIdentityItems}=await import("../scripts/compendia.mjs");
+ assert.deepEqual(itemEnrichment({id:"x",type:"gear",system:{description:"My notes",effect:""}},{type:"gear",system:{description:"Book",effect:"Rule"}}),{_id:"x","system.effect":"Rule"});
+ const actor={type:"investigator",system:{contact:"My doctor",debt:"A favor"},items:[]};
+ const legacy=legacyIdentityItems(actor,true);assert.deepEqual(legacy.map(i=>i.type),["contact","debt"]);
+ assert.equal(legacy[0].system.description,"My doctor");
+ assert.deepEqual(legacyIdentityItems({...actor,items:[...legacy]},true),[]);
+
 });

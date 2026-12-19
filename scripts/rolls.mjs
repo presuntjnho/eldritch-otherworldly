@@ -1,4 +1,5 @@
 import {ID,ATTRS,SKILLS,CREATURES,clamp,pool,successes,validRerolls,rerolled,resultCount,extraCount,normalPushLimit,horrorLoss,conditionModifier,tableEntry,damageReduction,canRecover,d66,d66values} from "./rules.mjs";
+import {CATALOG,localization} from "./catalog.mjs";
 import {E,L,tr,label,ask,input,check,select,notice,chatData,messageMode,warn,safe,yes} from "./ui.mjs";
 import {changeTable,state as tableState} from "./gm.mjs";
 const {ChatMessage}=foundry.documents;
@@ -214,7 +215,9 @@ export async function drawTable(type,a=null,options={}){
  if(!a?.isOwner)return {n,e};
  if(["injury","trauma","fear","gift"].includes(type)){
   let days=0;if(e.heal?.includes("d6")){const heal=await new Roll(e.heal).evaluate();days=heal.total;await heal.toMessage({speaker:ChatMessage.getSpeaker({actor:a}),flavor:L("labels.healDays")},{messageMode:messageMode(options.mode??mode())});}
-  await a.createEmbeddedDocuments("Item",[{name:entry,type,system:{description:detail,modifier:e.modifier||0,modifierScope:e.scope||"",healDays:days,fatal:e.fatal||"",reference:detail}}]);
+  const row=CATALOG.find(x=>x[4].some(r=>r.type===type&&r.en===e.en))?.[4].find(r=>r.type===type&&r.en===e.en);
+  const source=row?localization(row,game.i18n.lang?.startsWith("pt")):null;
+  await a.createEmbeddedDocuments("Item",[{name:entry,type,system:{...source?.system,description:source?.system.description||detail,modifier:e.modifier||0,modifierScope:e.scope||"",healDays:days,fatal:e.fatal||"",reference:source?.system.reference||detail}}]);
   if(e.fatal==="instant")await a.update({"system.dead":true});else if(e.fatal)await a.update({"system.dying":true});
   if(type==="fear"){await a.update({"system.fearText":entry,...(n>=31&&n<=33?{}:n>=34&&n<=36?{"system.slow":0}:{})});}
  }
