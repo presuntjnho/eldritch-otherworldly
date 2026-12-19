@@ -2,7 +2,7 @@
 
 Implementação comunitária **não oficial**, gratuita, de Eldritch: An Otherworldly RPG para Foundry VTT. Desenvolvida para as regras essenciais da edição Core Rules v1.2. Projeto de Mestre Presuntjnho.
 
-**0.4.0 — versão experimental.** Alvo: Foundry VTT 14.365. O código e as mecânicas isoladas foram verificados automaticamente; a execução no Foundry e os módulos opcionais ainda precisam de homologação em uma mesa de teste.
+**0.5.0 — versão experimental.** Alvo: Foundry VTT 14.365. O código e as mecânicas isoladas foram verificados automaticamente; a execução no Foundry e os módulos opcionais ainda precisam de homologação em uma mesa de teste.
 
 ## Instalação local
 
@@ -29,6 +29,7 @@ O manifesto está na branch principal; ele aponta para o pacote ZIP versionado e
 - **Combate**: use o rastreador nativo com D66 ascendente (empates rerrolados). Configure a alternativa de cartas de 1–10, ações rápidas/lentas, munição, condições e opções de campanha nas configurações do sistema.
 - **Itens**: crie armas, armaduras, equipamentos, talentos, feitiços, rituais, artefatos, contatos, capacidades, ferimentos, traumas, dádivas, dívidas e medos. As fichas aceitam valores e descrições próprias. Efeitos são itens ativáveis, com duração, modificador e escopo de teste. Descrições e campos de referência são resumos independentes e dados mecânicos das tabelas do livro; formas de artefatos não possuem poder, maldição ou limitação predeterminados. Escolha essas opções na ficha do artefato. A atualização preenche descrições ausentes dos registros conhecidos, sem apagar textos personalizados; contato e dívida legados são preservados como itens em Identidade.
 - **Imagens**: clique no retrato para abrir o Tokenizer quando disponível. A seleção de imagem nativa é o fallback. As imagens de retrato/item/token possuem os atributos usuais de edição para integração com Quick Upload.
+- **Magias e rituais:** 50 entradas preconfiguradas, 42 magias com Astúcia + Empatia (Aprendizado com Saber Sobrenatural), 8 rituais com perícia sugerida conforme a origem, modificador, limiar, custo, duração, ação, resistência com Vontade, efeito, bônus e falha. A ficha e o cartão exibem esses campos. O bônus é preselecionado quando há sucessos excedentes ao custo integral; pode ser desmarcado. Efeitos numéricos implementados têm Aplicar efeito após finalizar; selecione os tokens-alvo antes da conjuração. A expiração de efeitos de duração narrativa e os efeitos que exigem interpretação são administrados pelo mestre.
 - **Dados 3D**: com Dice So Nice ativo, procure os conjuntos Eldritch Bone/Osso, Veil/Véu e Abyss/Abismo nas configurações do módulo. Os testes usam dados d6 nativos; o seis é a face de sucesso.
 
 O sistema é uma ferramenta de mesa, não um livro de regras digital. Não inclui o PDF, ilustrações, fichas gráficas oficiais, bestiário, textos de aventuras ou compêndios comerciais. Efeitos narrativos e exceções específicas de talentos, ferimentos, magias e artefatos podem exigir decisão e aplicação manual do mestre. Consulte seu exemplar do livro.

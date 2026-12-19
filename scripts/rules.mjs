@@ -33,14 +33,16 @@ export const skillCost=target=>clamp(target,1,5)*5;
 export const canRecover=c=>!(c.exhaustion||c.freezing||c.hungry);
 export function stats(s,items=[],creature=false){
   const bonus=(key)=>items.filter(i=>i.type==="talent"&&i.system?.key===key&&i.system?.active!==false).length*2;
+  const mindMagic=items.filter(i=>i.type==="effect"&&i.system?.key==="magic-strengthOfMind-modifier"&&i.system.active).reduce((n,i)=>n+(i.system.bonus||0),0);
   return creature?{body:clamp(s.body.max,1,100),mind:0}:{
     body:Math.max(1,(s.attributes.strength+s.attributes.agility)+bonus("toughBody")-s.body.permanent),
-    mind:Math.max(1,(s.attributes.wits+s.attributes.empathy)+bonus("strongMind")-s.mind.permanent)
+    mind:Math.max(1,(s.attributes.wits+s.attributes.empathy)+bonus("strongMind")+mindMagic-s.mind.permanent)
   };
 }
 export function conditionModifier(s,attribute,skill,kind,items=[]){
   const c=s.conditions??{}; let m=(c.blessed?1:0)-(c.cursed?1:0)-2*(c.inebriated||0);
-  m-=2*({strength:c.weakened,agility:c.clumsy,wits:c.confused,empathy:c.doubtful}[attribute]||0);
+  const attrs=Array.isArray(attribute)?attribute:[attribute];
+  for(const attr of attrs)m-=2*({strength:c.weakened,agility:c.clumsy,wits:c.confused,empathy:c.doubtful}[attr]||0);
   if(skill==="shoot"&&c.suppressed)m-=3;
   if(s.darknessRevealed)m+=Number(s.darknessModifier)||0;
   if(kind==="horror")m+=Number(s.horrorModifier)||0;
@@ -48,7 +50,7 @@ export function conditionModifier(s,attribute,skill,kind,items=[]){
     if(["injury","trauma","fear","armor","talent","effect"].includes(it.type)){
       const d=it.system; if(it.type==="armor"&&!d.equipped)continue;
       if(it.type==="effect"&&CONDITIONS.includes(d.key)&&c[d.key])continue; // status already counted above
-      if(d.modifier&&(!d.modifierScope||String(d.modifierScope).split(/\s+/).some(k=>[attribute,skill,kind,"all"].includes(k)||k==="physical"&&["strength","agility"].includes(attribute)||k==="panic"&&skill!=="stamina")))m+=d.modifier;
+      if(d.modifier&&(!d.modifierScope||String(d.modifierScope).split(/\s+/).some(k=>[...attrs,skill,kind,"all"].includes(k)||k==="physical"&&attrs.some(a=>["strength","agility"].includes(a))||k==="panic"&&skill!=="stamina"||k==="etherealEvade"&&kind==="defense"&&skill==="will")))m+=d.modifier;
     }
   }
   return m;

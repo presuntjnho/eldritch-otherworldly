@@ -1,4 +1,4 @@
-# Homologação 0.4.0 — Foundry VTT 14.365
+# Homologação 0.5.0 — Foundry VTT 14.365
 
 Estado desta versão: testes automatizados de lógica e registro em API simulada executados. Não equivale a uma execução real do Foundry. Use um mundo exclusivamente de teste.
 
@@ -56,3 +56,10 @@ Não foram verificadas as versões atuais dos três módulos mediante instalaç�
 - [ ] Confirmar migração de contato/dívida antigos para itens na Identidade, sem duplicação.
 - [ ] Arrastar efeito para ficha, testar ativação/desativação e escopo de atributo/perícia. Conferir efeitos narrativos manualmente.
 - [ ] Verificar Riqueza em Equipamentos, Armaduras em Ataques e nomes das abas.
+
+## Regressões 0.5.0
+- [ ] Abrir as 50 entradas de magia e ritual, conferir fórmula, modificador, ação, limiar/custo, resistência e efeito bônus.
+- [ ] Conjurar Banir, Alterar Destino, Comunhão (Vontade), Pacto de Conhecimento (Aprendizado) e Invocação em outro mundo; testar Saber Sobrenatural, Afinidade Mágica e combustível.
+- [ ] Conferir resistência de alvo, sucesso com/sem custo ritual integral, bônus, falha específica e consequência D66.
+- [ ] Aplicar efeitos de cura, dano, proteção, bônus temporário, lâmina sobrenatural, reserva de Foco e Perdição; verificar permissões de alvos, desativar efeitos no fim de cena.
+- [ ] Atualizar mundo 0.4.0 e verificar configuração automática dos itens reconhecidos.

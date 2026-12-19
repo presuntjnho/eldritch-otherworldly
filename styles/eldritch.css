@@ -186,3 +186,7 @@
 .eld-creator-help{font-size:12px;color:#d6d8dd;line-height:1.4}
 
 .eld-creator-form{max-height:min(70vh,650px);overflow:auto;padding:4px;scrollbar-width:thin}
+
+.eld-magic-profile input[readonly]{opacity:1;color:#e6e3ba;background:#151e2c;border-color:#69766c;cursor:default}
+.eld-magic-summary{border-top:1px solid #52615b;border-bottom:1px solid #52615b;padding:6px 0;margin:8px 0}
+.eld-magic-summary p{margin:4px 0}

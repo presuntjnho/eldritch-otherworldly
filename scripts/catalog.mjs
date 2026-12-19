@@ -1,5 +1,6 @@
 // Independent, data-only reference catalog. Entries contain numerical mechanics and short
 // functional annotations. The published descriptions, illustrations and adventure are not included.
+import {magicMetadata} from "./magic.mjs";
 import {TALENT_DETAILS,GEAR_DETAILS,SERVICE_DETAILS,CONTACT_DETAILS,FEAR_DETAILS,INJURY_DETAILS,TRAUMA_DETAILS,GIFT_DETAILS,EFFECT_DETAILS,ARTIFACT_POWERS,ARTIFACT_CURSES,ARTIFACT_LIMITS,ADVERSARY_PT} from "./catalog-details.mjs";
 import {ID, d66values, tableEntry} from "./rules.mjs";
 const entry=(type,en,pt,p,system={})=>({type,en,pt,system:{...system,reference:system.reference??"Core Rules v1.2 · p. "+p}});
@@ -275,7 +276,7 @@ Absorb next 3 Horror|Absorver próximos 3 de Horror|4
 Target Harm 3|Alvo Dano 3|Target rolls −1
 Creature rolls −2 for scene|Testes da criatura −2 pela cena|−3
 `);
-const magic=magicRows.map(([en,pt,mod,th,c,h,hr],i)=>entry(+th?"ritual":"spell",en,pt,i<20?35:i<40?36:37,{modifier:+mod,threshold:+th||1,ritualCost:+c||1,harm:+h,horror:+hr,skill:+th?"occult":"",effect:spellEffects[i]?.[0]||"",bonusEffect:spellEffects[i]?.[2]||"",localizedEffect:spellEffects[i],localizedDescription:spellEffects[i]?.slice(0,2)}));
+const magic=magicRows.map(([en,pt,mod,th,c,h,hr],i)=>entry(+th?"ritual":"spell",en,pt,i<20?35:i<40?36:37,{modifier:+mod,threshold:+th||1,ritualCost:+c||1,harm:+h,horror:+hr,...magicMetadata(i,+th>0),effect:spellEffects[i]?.[0]||"",bonusEffect:spellEffects[i]?.[2]||"",localizedEffect:spellEffects[i],localizedDescription:spellEffects[i]?.slice(0,2)}));
 const artifacts=textRows(`
 Book|Livro
 Musical instrument|Instrumento musical
@@ -405,11 +406,14 @@ export const CATALOG=[
 export const catalogCount=()=>Object.fromEntries(CATALOG.map(([key,,,type,rows])=>[key,rows.length]));
 export function localization(row,pt){
  const {en,pt:translated,items,system,...other}=row;
- const {localizedEffect,localizedDescription,localizedForm,...data}=system;
+ const {localizedEffect,localizedDescription,localizedForm,localizedBonus,localizedFailure,localizedDuration,...data}=system;
  if(localizedForm)data.form=localizedForm[pt?1:0];
  if(localizedDescription)data.description=localizedDescription[pt?1:0];
  if(row.type!=="creature"&&row.type!=="npc"&&!data.description)data.description=data.effect||((pt?translated:en)+" · "+data.reference);
  if(localizedDescription&&!data.effect&&["talent","effect","contact","gear","fear","injury","trauma","gift"].includes(row.type))data.effect=data.description;
  if(localizedEffect){data.effect=localizedEffect[pt?1:0];const bonus=localizedEffect[2]||"";data.bonusEffect=pt?bonus.replace(/Mind/g,"Mente").replace(/Body/g,"Corpo").replace(/Harm/g,"Dano").replace(/Doom/g,"Perdição").replace(/Will/g,"Vontade").replace(/Attack/g,"Ataque").replace(/Horror/g,"Horror").replace(/Block gate for 1 year/g,"Bloquear portal por 1 ano").replace(/1 extra turn/g,"1 turno extra").replace(/2 attributes/g,"2 atributos").replace(/or second target/g,"ou segundo alvo").replace(/Additional clue/g,"Pista adicional").replace(/No Horror/g,"Sem Horror").replace(/Larger \/ additional/g,"Maior / adicional").replace(/clues/g,"pistas").replace(/Potency/g,"Potência").replace(/Second finding/g,"Segundo achado").replace(/Blessed 1 day/g,"Abençoado por 1 dia").replace(/Second spirit/g,"Segundo espírito").replace(/Action/g,"Ação").replace(/Target rolls/g,"Testes do alvo"):bonus;}
+ if(localizedBonus)data.bonusEffect=localizedBonus[pt?1:0];
+ if(localizedFailure)data.failureEffect=localizedFailure[pt?1:0];
+ if(localizedDuration)data.duration=localizedDuration[pt?0:1];
  return {name:pt?translated:en,...other,system:data,...(items?{items:items.map(i=>localization(i,pt))}:{})};
 }

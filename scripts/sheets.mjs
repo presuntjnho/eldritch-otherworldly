@@ -5,6 +5,7 @@ import {changeTable,state as tableState} from "./gm.mjs";
 const {api,sheets}=foundry.applications;
 import {wireNumericControls} from "./numeric.mjs";
 import {CATALOG} from "./catalog.mjs";
+import {castingProfile,RITUAL_SKILLS,isMagic} from "./magic.mjs";
 import {ARTIFACT_POWERS,ARTIFACT_CURSES,ARTIFACT_LIMITS} from "./catalog-details.mjs";
 const tpl=(name)=>`systems/${ID}/templates/${name}.hbs`;
 export const itemTypes=type=>({
@@ -20,8 +21,8 @@ const makeTab=(key,active)=>({key,label:L("tabs."+key),icon:tabIcons[key],active
 function itemsBy(actor,types,tab){
  return types.map(type=>({type,label:label(type),icon:typeIcons[type],items:actor.items.filter(i=>i.type===type&&(!["creature","npc"].includes(actor.type)||type!=="ability"||(tab==="doom"?i.system.doom>0:i.system.doom===0))).sort((a,b)=>a.sort-b.sort).map(i=>({
  id:i.id,name:i.name,img:i.img,system:i.system,type:i.type,icon:typeIcons[type],rollable:["weapon","spell","ritual","ability"].includes(i.type),
- useable:["talent","gear","artifact","contact"].includes(i.type),wearable:["armor","weapon","gear"].includes(i.type),toggleEffect:i.type==="effect",reloadable:i.type==="weapon"&&i.system.ranged,damage:i.type==="weapon",showSupply:i.system.supply>0,showDoom:i.system.doom>0,showHeal:["fear","injury","trauma"].includes(i.type),
- description:i.system.description||i.system.effect||"",details:i.type==="weapon"?`+${i.system.bonus} · ${L("labels.harm")} ${i.system.harm}${i.system.horror?" / "+L("labels.horror")+" "+i.system.horror:""}`:i.type==="armor"?`${L("labels.armor")} ${i.system.armor}`:i.type==="ritual"?`${i.system.threshold} / ${i.system.ritualCost}`:i.type==="injury"||i.type==="trauma"?`${i.system.healDays} ${L("labels.days")}`:i.system.reference||""
+ useable:["talent","gear","artifact","contact"].includes(i.type)||i.type==="effect"&&i.system.key==="magic-occultGift-modifier"&&i.system.supply>0,wearable:["armor","weapon","gear"].includes(i.type),toggleEffect:i.type==="effect",reloadable:i.type==="weapon"&&i.system.ranged,damage:i.type==="weapon",showSupply:i.system.supply>0,showDoom:i.system.doom>0,showHeal:["fear","injury","trauma"].includes(i.type),
+ description:i.system.description||i.system.effect||"",details:i.type==="weapon"?`+${i.system.bonus} · ${L("labels.harm")} ${i.system.harm}${i.system.horror?" / "+L("labels.horror")+" "+i.system.horror:""}`:i.type==="armor"?`${L("labels.armor")} ${i.system.armor}`:i.type==="ritual"?`${label(SKILLS[i.system.skill]||"wits")} + ${label(i.system.skill||"occult")} · ${i.system.modifier>=0?"+":""}${i.system.modifier} · ${i.system.threshold}/${i.system.ritualCost}`:i.type==="spell"?`${label("wits")} + ${label("empathy")} · ${i.system.modifier>=0?"+":""}${i.system.modifier}`:i.type==="injury"||i.type==="trauma"?`${i.system.healDays} ${L("labels.days")}`:i.system.reference||""
  }))}));
 }
 export class EldritchActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSheetV2){
@@ -80,7 +81,7 @@ export class EldritchActorSheet extends api.HandlebarsApplicationMixin(sheets.Ac
    if(act==="xpRecover"){if(s.xp<20)return warn(L("errors.xp"));if(await yes(L("labels.xp"),L("roll.recoverConfirm"))){await actor.update({"system.xp":s.xp-20});if(item)await item.update({"system.active":false});}return;}
    if(act==="xpWealth"){if(s.xp<10||s.wealth>=s.wealthPeak)return warn(L("errors.xp"));return actor.update({"system.xp":s.xp-10,"system.wealth":s.wealth+1});}
    if(act==="longterm")return startRoll(actor,k,{kind:"longterm"});
-   if(act==="defend"){if(game.combat?.started&&!s.fast&&!s.slow)return warn(L("errors.noAction"));return startRoll(actor,k,{kind:"defense",defending:true});}
+   if(act==="defend"){if(game.combat?.started&&!s.fast&&!s.slow)return warn(L("errors.noAction"));const ethereal=k==="mobility"&&actor.items.some(i=>i.type==="effect"&&i.system.active&&i.system.key==="magic-ethereal-modifier");return startRoll(actor,ethereal?"will":k,{kind:"defense",defending:true});}
    if(act==="condition"){const n=k==="corrupted"?1:clamp(s.conditions[k]+1,0,10);return actor.update({[`system.conditions.${k}`]:n});}
    if(act==="conditionClear")return actor.update({[`system.conditions.${k}`]:Math.max(0,s.conditions[k]-1)});
    if(act==="addItem"){const type=k; if(!TYPES.includes(type))return;const [it]=await actor.createEmbeddedDocuments("Item",[{name:L("actions.new")+" "+label(type),type,system:b.dataset.doom?{doom:1}:{}}]);it?.sheet.render(true);return;}
@@ -88,11 +89,20 @@ export class EldritchActorSheet extends api.HandlebarsApplicationMixin(sheets.Ac
    if(act==="itemDelete"&&item&&await yes(L("actions.delete"),item.name))return item.delete();
    if(act==="itemToggle"&&item){const prop=["armor","weapon","gear"].includes(item.type)?"equipped":"active";return item.update({[`system.${prop}`]:!item.system[prop]});}
    if(act==="reload"&&item){const mode=game.settings.get(ID,"ammo");if(mode==="tracked"&&!item.system.reloads)return warn(L("errors.ammo"));if(game.combat?.started&&!s.slow)return warn(L("errors.noAction"));if(game.combat?.started)await actor.update({"system.slow":0});return item.update({"system.shots":0,...mode==="tracked"?{"system.reloads":item.system.reloads-1}:{}});}
-   if(act==="itemUse"&&item){const d=item.system;if(d.perSession&&d.used)return warn(L("errors.once"));if(d.maxUses&&d.uses<=0)return warn(L("errors.exhausted"));if(d.supply>0)await item.update({"system.supply":d.supply-1});if(d.maxUses>0)await item.update({"system.uses":d.uses-1});if(d.perSession)await item.update({"system.used":true});return notice(item.name,d.effect||d.description,actor);}
+   if(act==="itemUse"&&item){const d=item.system;
+    if(item.type==="effect"&&d.key==="magic-occultGift-modifier"){
+     if(!d.supply)return warn(L("errors.exhausted"));
+     const eligible=game.actors.filter(a=>a.type==="investigator"&&a.isOwner&&!a.system.focus);
+     if(!eligible.length)return warn(L("magic.noFocusRecipient"));
+     const p=await ask(item.name,`<label>${L("magic.focusRecipient")}${select("recipient",eligible.map(a=>[a.id,a.name]),eligible[0].id)}</label>`);
+     if(!p)return;const a=game.actors.get(p.recipient);if(!a?.isOwner||a.system.focus)return;
+     await a.update({"system.focus":1});return item.update({"system.supply":d.supply-1,"system.active":d.supply>1});
+    }
+ if(d.perSession&&d.used)return warn(L("errors.once"));if(d.maxUses&&d.uses<=0)return warn(L("errors.exhausted"));if(d.supply>0)await item.update({"system.supply":d.supply-1});if(d.maxUses>0)await item.update({"system.uses":d.uses-1});if(d.perSession)await item.update({"system.used":true});return notice(item.name,d.effect||d.description,actor);}
    if(act==="itemHeal"&&item){if(item.system.permanent)return warn(L("errors.permanent"));if(await yes(L("actions.heal"),item.name))return item.update({"system.active":false});}
-   if(act==="itemRoll"&&item){const d=item.system;if(item.type==="weapon")return startRoll(actor,actor.type==="creature"?"might":d.ranged?"shoot":"fight",{kind:"attack",item});
-    if(item.type==="spell")return startRoll(actor,"spell",{kind:"spell",item,modifier:d.modifier});
-    if(item.type==="ritual")return startRoll(actor,d.skill||"occult",{kind:"ritual",item,modifier:d.modifier,required:d.threshold});
+   if(act==="itemRoll"&&item){const d=item.system;if(item.type==="weapon")return startRoll(actor,actor.type==="creature"?"might":d.skill&&Object.hasOwn(SKILLS,d.skill)?d.skill:d.ranged?"shoot":"fight",{kind:"attack",item});
+    if(item.type==="spell")return startRoll(actor,"spell",{kind:"spell",item});
+    if(item.type==="ritual")return startRoll(actor,d.skill||"occult",{kind:"ritual",item});
     if(item.type==="ability"&&d.skill)return startRoll(actor,d.skill,{kind:"skill",item});
     if(d.doom&&!await changeTable("doomSpend",{amount:d.doom,actorUuid:actor.uuid}))return warn(L("errors.doom"));
     return notice(item.name,d.effect||d.description,actor);}
@@ -106,7 +116,7 @@ export class EldritchItemSheet extends api.HandlebarsApplicationMixin(sheets.Ite
  static PARTS={main:{template:tpl("item"),scrollable:[".eld-item-body"]}};
  async _prepareContext(options){
   const ctx=await super._prepareContext(options),i=this.document,d=i.system,t=i.type;
-  const fields=[];
+  const fields=[],magical=isMagic(t);
   const add=(k,type="number",min=0,max=100)=>fields.push({k,label:label(k),value:d[k],type,min,max,checked:!!d[k],isCheck:type==="checkbox",isSelect:type==="select",isText:type==="text"});
   const common=["gear","weapon","armor","artifact"].includes(t);
   const selectionRows=(key,current)=>{
@@ -116,6 +126,7 @@ export class EldritchItemSheet extends api.HandlebarsApplicationMixin(sheets.Ite
     if(current&&!options.some(x=>x[0]===current))options.unshift([current,current]);
     return [["",L("labels.none")],...options].map(([value,label])=>({value,label,selected:value===current}));
    }
+   if(t==="ritual"&&key==="skill")return RITUAL_SKILLS.map(value=>({value,label:label(SKILLS[value])+" + "+label(value),selected:value===(RITUAL_SKILLS.includes(current)?current:"occult")}));
    const single=[...Object.keys(ATTRS),...Object.keys(SKILLS),"might"];
    const special=key==="modifierScope"?["all","physical","panic","defense","horror","spell","wealth","strength agility","wits empathy"]:[];
    const choices=["",...single,...special];
@@ -123,19 +134,24 @@ export class EldritchItemSheet extends api.HandlebarsApplicationMixin(sheets.Ite
    return choices.map(value=>({value,label:value?value.split(" ").map(k=>label(k)).join(" + "):L("labels.none"),selected:value===current}));
   };
   if(common){add("cost");if(t==="gear")add("costMax");add("quantity");add("weight");add("equipped","checkbox");}
-  if(["weapon","gear","spell","ritual","ability","artifact","talent"].includes(t))add("bonus","number",-20,20);
+  if(["weapon","gear","spell","ritual","ability","artifact","talent","effect"].includes(t))add("bonus","number",-20,20);
   if(t==="ability"){add("harm");add("horror");} if(t==="weapon"){for(const k of ["harm","horror","range","shots","reloads","blast"])add(k);add("ranged","checkbox");add("automatic","checkbox");}
   if(t==="armor")add("armor");
   if(["gear","artifact"].includes(t))add("supply");
-  if(["spell","ritual","ability","talent","armor","injury","trauma","fear","gift","artifact","effect","gear"].includes(t)){add("modifier","number",-20,20);add("modifierScope","select");}
-  if(["ability","weapon","spell","effect","ritual"].includes(t))add("doom");
-  if(["ritual","ability","gear","artifact","effect","weapon","spell","talent"].includes(t)){add("skill","select");if(t==="ritual"){add("threshold");add("ritualCost");}}
+  if(["spell","ritual","ability","talent","armor","injury","trauma","fear","gift","artifact","effect","gear"].includes(t)){add("modifier","number",-20,20);if(!magical)add("modifierScope","select");}
+  if(["ability","weapon","effect"].includes(t))add("doom");
+  if(["ritual","ability","gear","artifact","effect","weapon","talent"].includes(t)){add("skill","select");if(t==="ritual"){add("threshold");add("ritualCost");}}
+  if(magical){add("duration","text");add("harm");add("horror");add("bonusHarm");add("selfHarm");add("selfHorror");add("successDoom");}
   if(["talent","spell","artifact","gear","contact","ability"].includes(t)){add("perSession","checkbox");add("used","checkbox");add("maxUses");add("uses");}
-  if(t==="effect")add("duration","text");
+  if(t==="effect"){add("duration","text");add("supply");}
+  if(t==="weapon")add("duration","text");
   if(t==="artifact"){for(const k of ["form","power","curse","limitation"])add(k,"select");}
   if(["injury","trauma"].includes(t)){add("healDays");add("healingFormula","text");add("fatal","text");add("permanent","checkbox");}
   add("active","checkbox");add("reference","text");
-  return {...ctx,i,d,fields:fields.map(f=>f.isSelect?{...f,options:selectionRows(f.k,f.value)}:f),isTalent:t==="talent",talentOptions:[{key:"",label:L("labels.custom"),selected:!d.key},...talentKeys.map(k=>({key:k,label:CATALOG.find(x=>x[0]==="talents")[4].find(x=>x.system.key===k)?.[game.i18n.lang?.startsWith("pt")?"pt":"en"]??label(k),selected:d.key===k}))],title:label(t)};
+  const ritualSkill=RITUAL_SKILLS.includes(d.skill)?d.skill:"occult";
+  const formula=magical?(i.actor?castingProfile(i.actor,t,i):t==="ritual"?{attributes:[SKILLS[ritualSkill]],skill:ritualSkill}:{attributes:["wits","empathy"],skill:""}):null;
+  const magicFormula=formula?[...formula.attributes.map(label),...(formula.skill?[label(formula.skill)]:[])].join(" + "):"";
+  return {...ctx,i,d,magical,magicFormula,magicKind:t==="ritual"?L("roll.ritual"):L("roll.spell"),magicAction:L("magic."+(t==="ritual"?"ceremony":d.actionKind==="fast"?"fast":"slow")),magicResist:label("will"),fields:fields.map(f=>f.isSelect?{...f,options:selectionRows(f.k,f.value)}:f),isTalent:t==="talent",talentOptions:[{key:"",label:L("labels.custom"),selected:!d.key},...talentKeys.map(k=>({key:k,label:CATALOG.find(x=>x[0]==="talents")[4].find(x=>x.system.key===k)?.[game.i18n.lang?.startsWith("pt")?"pt":"en"]??label(k),selected:d.key===k}))],title:label(t)};
  }
  async _onRender(ctx,options){await super._onRender(ctx,options);wireNumericControls(this.element,game.i18n.lang);}
 }

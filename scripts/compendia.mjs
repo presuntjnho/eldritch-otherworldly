@@ -1,7 +1,7 @@
 import {CATALOG, localization} from "./catalog.mjs";
 import {ID} from "./rules.mjs";
 import {L,tr,warn} from "./ui.mjs";
-export const CATALOG_VERSION=2;
+export const CATALOG_VERSION=3;
 export const MACROS=[
  ["central","Central do Mestre","GM console","icons/svg/eye.svg"],
  ["createInvestigator","Gerar investigador","Create investigator","icons/svg/mystery-man.svg"],
@@ -27,12 +27,26 @@ export function itemEnrichment(doc,source){
   const value=source.system?.[k],current=doc.system?.[k];
   if(value!==undefined&&value!==""&&value!==0&&(current===undefined||current===null||current===""||current===0||(k==="description"&&current===doc.system?.reference)))patch["system."+k]=value;
  }
+ if(["spell","ritual"].includes(doc.type)&&source.system?.testKind){
+  const d=source.system;
+  // Only enrich known catalogue entries. Prior releases had no key/profile and all rituals
+  // defaulted to Occult. Retain explicitly chosen Learning/Will and custom prose.
+  if(!doc.system?.key||!doc.system?.testKind){
+   for(const k of ["key","testKind","castingAttribute","secondaryAttribute","actionKind","targetKind","spellDuration","failureEffect","specificFailure","onceScene","otherworldModifier","resistSkill","bonusHarm","selfHarm","selfHorror","successDoom","modifier","threshold","ritualCost","harm","horror","duration","bonusEffect"]){
+    if(d[k]!==undefined)patch["system."+k]=d[k];
+   }
+   const current=doc.system?.skill;
+   if(doc.type==="spell"||!current||current==="occult"){
+    patch["system.skill"]=d.skill;patch["system.castingAttribute"]=d.castingAttribute;
+   }else if(["learning","will"].includes(current))patch["system.castingAttribute"]=current==="will"?"empathy":"wits";
+  }
+ }
  return patch;
 }
 const byCatalogKey=new Map(CATALOG.flatMap(([k,,,type,rows])=>type==="Item"?rows.map((r,i)=>[k+":"+i,r]):[]));
 const flatRows=CATALOG.flatMap(([, , ,type,rows])=>type==="Item"?rows:rows.flatMap(r=>r.items??[]));
 function sourceFor(doc,pt){
- const key=doc.getFlag?.(ID,"catalogKey"),row=byCatalogKey.get(key)??flatRows.find(r=>r.type===doc.type&&(r.pt===doc.name||r.en===doc.name)&&r.system.reference===doc.system.reference);
+ const key=doc.getFlag?.(ID,"catalogKey"),row=byCatalogKey.get(key)??flatRows.find(r=>r.type===doc.type&&(r.pt===doc.name||r.en===doc.name)&&(r.system.reference===doc.system.reference||["spell","ritual"].includes(doc.type)));
  return row?localization(row,pt):null;
 }
 async function enrichEmbedded(actor,pt,sourceItems=[]){
