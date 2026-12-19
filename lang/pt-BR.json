@@ -175,7 +175,8 @@
       "traits": "Características",
       "attacks": "Ataques",
       "doom": "Poderes de Perdição",
-      "combat": "Combate"
+      "combat": "Combate",
+      "navigation": "Seções da ficha"
     },
     "actions": {
       "roll": "Rolar",
@@ -241,7 +242,17 @@
       "investigators": "Atores",
       "request": "Solicitar teste",
       "session": "Reiniciar recursos da sessão",
-      "mystery": "Fim do mistério / restaurar capital"
+      "mystery": "Fim do mistério / restaurar capital",
+      "overview": "Visão geral",
+      "tools": "Administração",
+      "quickActions": "Acesso rápido",
+      "openDoom": "Abrir contador independente",
+      "requestHorror": "Solicitar Horror",
+      "damageHorror": "Aplicar Dano / Horror",
+      "darknessToggle": "Revelar / ocultar Escuridão",
+      "installCatalog": "Instalar compêndios",
+      "noActors": "Nenhum ator disponível. Gere um investigador para começar.",
+      "noTracks": "Nenhum contador ativo."
     },
     "roll": {
       "test": "Teste",
@@ -389,6 +400,26 @@
     "compendia": {
       "actors": "Eldritch • Modelos de atores",
       "items": "Eldritch • Modelos de itens"
+    },
+    "creator": {
+      "title": "Gerar investigador",
+      "intro": "Escolha a identidade, idade, atributos e perícia-chave. A idade define o orçamento; a Riqueza acima de 6 precisa de aval do mestre.",
+      "owner": "Jogador responsável (opcional)",
+      "gmOnly": "Somente mestre",
+      "random": "Gerar distribuição aleatória válida (editável)",
+      "next": "Continuar",
+      "create": "Criar investigador",
+      "invalidBase": "Verifique o nome, a idade, Riqueza e as escolhas-chave.",
+      "wealthException": "O livro recomenda Riqueza inicial de até 6. Confirmar esta exceção?",
+      "attrRemaining": "Atributos restantes",
+      "skillRemaining": "Perícias restantes",
+      "attributePoints": "pontos de atributos",
+      "skillPoints": "pontos de perícias",
+      "invalidAllocation": "A distribuição deve respeitar os limites e consumir todos os pontos. Ajuste os valores.",
+      "customTalent": "Talento personalizado (se escolhido acima)",
+      "customContact": "Contato personalizado (se escolhido acima)",
+      "invalidChoice": "Escolha um talento e um contato ou dê um nome às opções personalizadas.",
+      "created": "Investigador criado e pronto para jogar"
     }
   },
   "TYPES": {

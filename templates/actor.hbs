@@ -14,24 +14,27 @@
   <button type="button" data-eld="rest"><i class="fa-solid fa-bed"></i> {{localize 'ELD.actions.rest'}}</button>
   <span class="eld-team"><i class="fa-solid fa-people-group"></i> {{teamwork}}/{{capacity}}</span>
  </div>
- <nav class="eld-tabs" role="tablist">{{#each tabs}}<button type="button" data-eld-tab="{{key}}" class="{{#if active}}active{{/if}}" aria-selected="{{#if active}}true{{else}}false{{/if}}">{{label}}</button>{{/each}}</nav>
+ <div class="eld-sheet-layout">
+ <nav class="eld-tabs" role="tablist" aria-orientation="vertical" aria-label="{{localize 'ELD.tabs.navigation'}}">{{#each tabs}}<button type="button" role="tab" data-eld-tab="{{key}}" class="{{#if active}}active{{/if}}" aria-selected="{{#if active}}true{{else}}false{{/if}}" title="{{label}}"><i class="fa-solid {{icon}}" aria-hidden="true"></i><span>{{label}}</span></button>{{/each}}</nav>
  <main class="eld-body">
  <section data-panel="stats" {{#unless statsActive}}hidden{{/unless}}>
   {{#if pc}}{{#if s.creation}}<div class="eld-callout"><strong>{{localize 'ELD.actions.creation'}}</strong><span>{{localize 'ELD.labels.remaining'}}: {{creation.attributes}} / {{creation.skills}}</span><button type="button" data-eld="complete">{{localize 'ELD.actions.complete'}}</button></div>{{/if}}{{/if}}
-  <div class="eld-stat-grid">{{#each attributes}}
+  <div class="eld-attribute-scroll"><div class="eld-stat-grid {{#if creature}}eld-stat-grid-creature{{else}}eld-stat-grid-human{{/if}}">{{#each attributes}}
    <article class="eld-stat"><div class="eld-stat-heading"><button type="button" class="eld-stat-title" data-eld="roll" data-key="{{key}}"><i class="fa-solid fa-dice-d6"></i> {{label}}</button><input name="system.attributes.{{key}}" type="number" min="0" max="{{max}}" value="{{value}}" aria-label="{{label}}"></div>
    {{#each skills}}<div class="eld-skill"><button type="button" data-eld="roll" data-key="{{key}}"><i class="fa-solid fa-dice-d6"></i><span>{{label}}</span></button><input name="system.skills.{{key}}" type="number" value="{{value}}" min="0" max="5" aria-label="{{label}}">
     {{#if ../../pc}}{{#unless ../../s.creation}}<button type="button" data-eld="xpSkill" data-key="{{key}}" class="eld-xp" title="{{localize 'ELD.labels.xp'}}">+</button>{{/unless}}{{/if}}</div>{{/each}}</article>
-  {{/each}}</div>
-  <div class="eld-strip"><h3>{{localize 'ELD.tabs.combat'}}</h3><div class="eld-grid2"><button type="button" data-eld="action" data-key="fast">{{localize 'ELD.labels.fast'}} · {{s.fast}}/1</button><button type="button" data-eld="action" data-key="slow">{{localize 'ELD.labels.slow'}} · {{s.slow}}/1</button></div><div class="eld-grid2">
-   <label>{{localize 'ELD.labels.armor'}}<input name="system.armor" type="number" value="{{s.armor}}" min="0"></label><label>{{localize 'ELD.labels.cover'}}<input name="system.cover" type="number" value="{{s.cover}}" min="0" max="3"></label></div>
-   <div class="eld-toolbar inner"><button type="button" data-eld="unarmed">{{localize 'ELD.actions.unarmed'}}</button>{{#if human}}<button type="button" data-eld="resistMagic">{{localize 'ELD.actions.resistMagic'}}</button><button type="button" data-eld="defend" data-key="fight">{{localize 'ELD.actions.parry'}}</button>{{/if}}<button type="button" data-eld="defend" data-key="mobility">{{localize 'ELD.actions.dodge'}}</button></div>
-  </div>
+  {{/each}}</div></div>
   {{#if fixedStats}}<div class="eld-grid2"><label>{{localize 'ELD.labels.bodyMax'}}<input name="system.body.max" type="number" value="{{s.body.max}}" min="1"></label>{{#if creature}}<label>{{localize 'ELD.labels.horrorDifficulty'}}<input name="system.horrorDifficulty" type="number" value="{{s.horrorDifficulty}}"></label>{{else}}<label>{{localize 'ELD.labels.mindMax'}}<input name="system.mind.max" type="number" min="1" value="{{s.mind.max}}"></label>{{/if}}</div>{{/if}}
   {{#if pc}}<div class="eld-strip"><h3>{{localize 'ELD.labels.wealth'}}</h3><div class="eld-grid3"><label>{{localize 'ELD.labels.wealth'}}<input name="system.wealth" type="number" min="0" max="12" value="{{s.wealth}}"></label><label>{{localize 'ELD.labels.capital'}}<input name="system.capital" type="number" min="0" value="{{s.capital}}"></label><label>XP<input name="system.xp" type="number" min="0" value="{{s.xp}}"></label></div><div class="eld-toolbar inner"><button type="button" data-eld="wealth">{{localize 'ELD.actions.rollWealth'}}</button><button type="button" data-eld="xpWealth">{{localize 'ELD.actions.xpWealth'}}</button><button type="button" data-eld="xpTalent">{{localize 'ELD.actions.xpTalent'}}</button></div></div>{{/if}}
  </section>
  {{#each groups}}
  <section data-panel="{{key}}" {{#unless active}}hidden{{/unless}}>
+  {{#if attacks}}
+  <div class="eld-strip"><h3>{{localize 'ELD.tabs.combat'}}</h3><div class="eld-grid2"><button type="button" data-eld="action" data-key="fast">{{localize 'ELD.labels.fast'}} · {{../s.fast}}/1</button><button type="button" data-eld="action" data-key="slow">{{localize 'ELD.labels.slow'}} · {{../s.slow}}/1</button></div><div class="eld-grid2">
+   <label>{{localize 'ELD.labels.armor'}}<input name="system.armor" type="number" value="{{../s.armor}}" min="0"></label><label>{{localize 'ELD.labels.cover'}}<input name="system.cover" type="number" value="{{../s.cover}}" min="0" max="3"></label></div>
+   <div class="eld-toolbar inner"><button type="button" data-eld="unarmed">{{localize 'ELD.actions.unarmed'}}</button>{{#if ../human}}<button type="button" data-eld="resistMagic">{{localize 'ELD.actions.resistMagic'}}</button><button type="button" data-eld="defend" data-key="fight">{{localize 'ELD.actions.parry'}}</button>{{/if}}<button type="button" data-eld="defend" data-key="mobility">{{localize 'ELD.actions.dodge'}}</button></div>
+  </div>
+  {{/if}}
   {{#if identity}}<div class="eld-strip"><h3>{{localize 'ELD.tabs.identity'}}</h3>
    <div class="eld-grid2"><label>{{localize 'ELD.labels.age'}}<input type="number" name="system.age" value="{{../s.age}}"></label><label>{{localize 'ELD.labels.ageGroup'}}<select name="system.ageGroup">{{#each ../ageOptions}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
    <label>{{localize 'ELD.labels.keyAttribute'}}<select name="system.keyAttribute">{{#each ../attrOptions}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label><label>{{localize 'ELD.labels.keySkill'}}<select name="system.keySkill">{{#each ../skillOptions}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label></div>
@@ -64,4 +67,5 @@
  </section>
  {{/each}}
  </main>
+ </div>
 </div>

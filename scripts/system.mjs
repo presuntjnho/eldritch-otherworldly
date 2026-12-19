@@ -4,6 +4,7 @@ import {EldritchActorSheet,EldritchItemSheet} from "./sheets.mjs";
 import {registerSettings,registerSockets,GMPanel,DoomCounter,state,changeTable} from "./gm.mjs";
 import {startRoll,onChatAction,drawTable,drawD66,damageDialog,applyDamage,heal,tableDialog} from "./rolls.mjs";
 import {wireNumericControls} from "./numeric.mjs";
+import {createInvestigator,wireCreationBudget} from "./creator.mjs";
 import {registerCatalogSetting,provisionCatalog,provisionMacros} from "./compendia.mjs";
 import {L,label,tr,E,ask,input,check,select,notice,warn,safe,yes} from "./ui.mjs";
 
@@ -77,13 +78,14 @@ async function chooseActor(){
  const p=await ask(L("labels.actor"),`<label>${L("labels.actor")}${select("actor",actors.map(a=>[a.uuid,a.name]),actors[0].uuid)}</label>`);
  return p?.actor?await (foundry.utils.fromUuid??globalThis.fromUuid)(p.actor):null;
 }
-async function gmAction(action){
+async function gmAction(action,selectedActor=null){
  if(!game.user.isGM)return warn(L("errors.gm"));
  if(action==="central")return openGM();
  if(action==="doom")return openDoom();
  if(action==="catalog")return createCompendia();
+ if(action==="createInvestigator")return createInvestigator();
  if(action==="swap")return swapInitiative();
- const a=await chooseActor();if(!a)return;
+ const a=selectedActor??await chooseActor();if(!a)return;
  if(action==="request")return requestTest(a);
  if(action==="damage")return damageDialog(a);
  if(action==="hazard")return hazardDialog(a);
@@ -142,10 +144,10 @@ Hooks.once("init",()=>{
  registerSettings();registerCatalogSetting();
  if(!Handlebars.helpers.eq)Handlebars.registerHelper("eq",(a,b)=>a===b);
  // Data model resource paths match manifest primary / secondary bars.
- game.eldritch={openGM,openDoom,gmAction,requestTest,swapInitiative,createCompendia,startRoll,drawTable,drawD66,damageDialog,applyDamage,heal,tableDialog,hazardDialog,changeTable,tableState:state};
+ game.eldritch={openGM,openDoom,gmAction,createInvestigator,requestTest,swapInitiative,createCompendia,startRoll,drawTable,drawD66,damageDialog,applyDamage,heal,tableDialog,hazardDialog,changeTable,tableState:state};
 });
 Hooks.once("ready",()=>{registerSockets(startRoll);if(game.user.isGM){safe(()=>provisionCatalog())();}});
-Hooks.on("renderApplicationV2",(app,html)=>{if(app.options?.classes?.some(c=>c==="eldritch"||c==="eldritch-dialog"))wireNumericControls(app.element??html,game.i18n.lang);});
+Hooks.on("renderApplicationV2",(app,html)=>{if(app.options?.classes?.some(c=>c==="eldritch"||c==="eldritch-dialog")){const root=app.element??html;wireNumericControls(root,game.i18n.lang);wireCreationBudget(root);}});
 Hooks.on("renderChatMessageHTML",(message,html)=>{
  const root=html instanceof HTMLElement?html:html?.[0];if(!root)return;
  const st=message.getFlag(ID,"roll");if(!st)return;

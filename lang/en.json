@@ -175,7 +175,8 @@
       "traits": "Traits",
       "attacks": "Attacks",
       "doom": "Doom powers",
-      "combat": "Combat"
+      "combat": "Combat",
+      "navigation": "Sheet sections"
     },
     "actions": {
       "roll": "Roll",
@@ -241,7 +242,17 @@
       "investigators": "Actors",
       "request": "Request test",
       "session": "Reset session resources",
-      "mystery": "End mystery / refresh capital"
+      "mystery": "End mystery / refresh capital",
+      "overview": "Overview",
+      "tools": "Administration",
+      "quickActions": "Quick access",
+      "openDoom": "Open independent counter",
+      "requestHorror": "Request Horror",
+      "damageHorror": "Apply Harm / Horror",
+      "darknessToggle": "Reveal / conceal Darkness",
+      "installCatalog": "Install compendia",
+      "noActors": "No actors available. Create an investigator to begin.",
+      "noTracks": "No active tracks."
     },
     "roll": {
       "test": "Test",
@@ -389,6 +400,26 @@
     "compendia": {
       "actors": "Eldritch • Actor templates",
       "items": "Eldritch • Item templates"
+    },
+    "creator": {
+      "title": "Create investigator",
+      "intro": "Choose the identity, age, key attribute and key skill. Age defines the budget; Wealth above 6 requires GM approval.",
+      "owner": "Player owner (optional)",
+      "gmOnly": "GM only",
+      "random": "Generate a valid random allocation (editable)",
+      "next": "Continue",
+      "create": "Create investigator",
+      "invalidBase": "Check name, age, Wealth and key choices.",
+      "wealthException": "The book recommends starting Wealth of at most 6. Confirm this exception?",
+      "attrRemaining": "Attribute points remaining",
+      "skillRemaining": "Skill points remaining",
+      "attributePoints": "attribute points",
+      "skillPoints": "skill points",
+      "invalidAllocation": "Allocation must respect limits and spend all points. Adjust values.",
+      "customTalent": "Custom talent (if selected above)",
+      "customContact": "Custom contact (if selected above)",
+      "invalidChoice": "Choose a talent and contact, or name the custom choices.",
+      "created": "Investigator created and ready to play"
     }
   },
   "TYPES": {

@@ -1,10 +1,51 @@
 <div class="eld-root">
- <header class="eld-gm-header"><div class="eld-brand">ELDRITCH <span>/ {{localize "ELD.gm.title"}}</span></div><h2>{{localize "ELD.gm.title"}}</h2></header>
- <main class="eld-body">
- <div class="eld-grid2"><article class="eld-stat gm-doom"><h3>{{localize "ELD.gm.doom"}}</h3><div class="eld-counter">{{s.doom}}</div><div class="eld-grid2"><button data-gm="doomSpend">−</button><button data-gm="doomAdd">+</button></div></article><article class="eld-stat"><h3>{{localize "ELD.gm.team"}}</h3><div class="eld-counter">{{s.teamwork}}<small> / {{s.capacity}}</small></div><div class="eld-grid2"><button data-gm="teamSpend">−</button><button data-gm="teamAdd">+</button></div><button data-gm="capacity">{{localize "ELD.gm.capacity"}}</button></article></div>
- <div class="eld-strip"><h3>{{localize "ELD.gm.tracks"}}</h3><button data-gm="clockAdd"><i class="fa-solid fa-plus"></i> {{localize "ELD.gm.clock"}}</button>
- {{#each clocks}}<article class="eld-clock"><div><strong>{{name}}</strong> <small>{{kind}} · {{value}}/{{max}}</small></div><div class="eld-segments">{{#each segments}}<span class="{{#if filled}}filled{{/if}}"></span>{{/each}}</div><div class="eld-toolbar inner"><button data-gm="clockStep" data-id="{{id}}" data-step="-1">−</button><button data-gm="clockStep" data-id="{{id}}" data-step="1">+</button><button data-gm="clockRemove" data-id="{{id}}"><i class="fa-solid fa-trash"></i></button></div></article>{{/each}}</div>
- <div class="eld-strip"><h3>{{localize "ELD.gm.investigators"}}</h3><select name="requestActor">{{#each actors}}<option value="{{id}}">{{name}}</option>{{/each}}</select><div class="eld-grid2"><button data-gm="request">{{localize "ELD.gm.request"}}</button><button data-gm="damage">{{localize "ELD.actions.damage"}}</button><button data-gm="darkness">{{localize "ELD.actions.darkness"}}</button><button data-gm="table">D66</button></div></div>
- <div class="eld-grid2"><button data-gm="compendia">{{localize "ELD.actions.compendia"}}</button><button data-gm="swap">{{localize "ELD.actions.swap"}}</button></div><div class="eld-grid2"><button data-gm="session">{{localize "ELD.gm.session"}}</button><button data-gm="mystery">{{localize "ELD.gm.mystery"}}</button></div>
- </main>
+ <header class="eld-gm-header"><h2>{{localize "ELD.gm.title"}}</h2></header>
+ <div class="eld-sheet-layout eld-gm-layout">
+  <nav class="eld-tabs" role="tablist" aria-orientation="vertical" aria-label="{{localize 'ELD.tabs.navigation'}}">
+   {{#each tabs}}<button type="button" role="tab" data-gm-tab="{{key}}" class="{{#if active}}active{{/if}}" aria-selected="{{#if active}}true{{else}}false{{/if}}" title="{{label}}"><i class="fa-solid {{icon}}" aria-hidden="true"></i><span>{{label}}</span></button>{{/each}}
+  </nav>
+  <main class="eld-body">
+   <section data-gm-panel="overview" {{#unless overview}}hidden{{/unless}}>
+    <div class="eld-grid2">
+     <article class="eld-stat gm-doom"><h3>{{localize "ELD.gm.doom"}}</h3><div class="eld-counter">{{s.doom}}</div><div class="eld-grid2"><button type="button" data-gm="doomSpend">−</button><button type="button" data-gm="doomAdd">+</button></div><button type="button" data-gm-macro="doom"><i class="fa-solid fa-up-right-from-square"></i> {{localize "ELD.gm.openDoom"}}</button></article>
+     <article class="eld-stat"><h3>{{localize "ELD.gm.team"}}</h3><div class="eld-counter">{{s.teamwork}}<small> / {{s.capacity}}</small></div><div class="eld-grid2"><button type="button" data-gm="teamSpend">−</button><button type="button" data-gm="teamAdd">+</button></div><button type="button" data-gm="capacity">{{localize "ELD.gm.capacity"}}</button></article>
+    </div>
+    <button type="button" class="eld-gm-create" data-gm-macro="createInvestigator"><i class="fa-solid fa-user-plus"></i> {{localize "ELD.creator.title"}}</button>
+    <div class="eld-strip"><h3>{{localize "ELD.gm.quickActions"}}</h3><div class="eld-gm-action-grid">
+     <button type="button" data-gm-tab="actors"><i class="fa-solid fa-users"></i> {{localize "ELD.gm.investigators"}}</button>
+     <button type="button" data-gm-tab="tracks"><i class="fa-solid fa-hourglass-half"></i> {{localize "ELD.gm.tracks"}}</button>
+     <button type="button" data-gm-tab="tools"><i class="fa-solid fa-toolbox"></i> {{localize "ELD.gm.tools"}}</button>
+    </div></div>
+   </section>
+   <section data-gm-panel="actors" {{#unless actorPanel}}hidden{{/unless}}>
+    <button type="button" class="eld-gm-create" data-gm-macro="createInvestigator"><i class="fa-solid fa-user-plus"></i> {{localize "ELD.creator.title"}}</button>
+    <div class="eld-strip">
+     <label>{{localize "ELD.labels.actor"}}<select name="requestActor">{{#each actors}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
+     {{#unless actors.length}}<p class="eld-empty">{{localize "ELD.gm.noActors"}}</p>{{/unless}}
+     <div class="eld-gm-action-grid">
+      <button type="button" data-gm-macro="request" {{#unless hasActors}}disabled{{/unless}}><i class="fa-solid fa-dice-d6"></i> {{localize "ELD.gm.request"}}</button>
+      <button type="button" data-gm-macro="horror" {{#unless hasActors}}disabled{{/unless}}><i class="fa-solid fa-ghost"></i> {{localize "ELD.gm.requestHorror"}}</button>
+      <button type="button" data-gm-macro="damage" {{#unless hasActors}}disabled{{/unless}}><i class="fa-solid fa-heart-crack"></i> {{localize "ELD.gm.damageHorror"}}</button>
+      <button type="button" data-gm-macro="hazard" {{#unless hasActors}}disabled{{/unless}}><i class="fa-solid fa-fire"></i> {{localize "ELD.roll.hazard"}}</button>
+      <button type="button" data-gm-macro="darkness" {{#unless hasActors}}disabled{{/unless}}><i class="fa-solid fa-eye"></i> {{localize "ELD.gm.darknessToggle"}}</button>
+      <button type="button" data-gm-macro="actions" {{#unless hasActors}}disabled{{/unless}}><i class="fa-solid fa-rotate"></i> {{localize "ELD.actions.reset"}}</button>
+      <button type="button" data-gm-macro="table" {{#unless hasActors}}disabled{{/unless}}><i class="fa-solid fa-dice"></i> {{localize "ELD.actions.table"}}</button>
+      <button type="button" data-gm-macro="swap"><i class="fa-solid fa-right-left"></i> {{localize "ELD.actions.swap"}}</button>
+     </div>
+    </div>
+   </section>
+   <section data-gm-panel="tracks" {{#unless tracks}}hidden{{/unless}}>
+    <div class="eld-strip"><h3>{{localize "ELD.gm.tracks"}}</h3><button type="button" data-gm="clockAdd"><i class="fa-solid fa-plus"></i> {{localize "ELD.gm.clock"}}</button>
+     {{#each clocks}}<article class="eld-clock"><div><strong>{{name}}</strong> <small>{{kind}} · {{value}}/{{max}}</small></div><div class="eld-segments">{{#each segments}}<span class="{{#if filled}}filled{{/if}}"></span>{{/each}}</div><div class="eld-toolbar inner"><button type="button" data-gm="clockStep" data-id="{{id}}" data-step="-1">−</button><button type="button" data-gm="clockStep" data-id="{{id}}" data-step="1">+</button><button type="button" data-gm="clockRemove" data-id="{{id}}" title="{{localize 'ELD.actions.delete'}}"><i class="fa-solid fa-trash"></i></button></div></article>{{else}}<p class="eld-empty">{{localize "ELD.gm.noTracks"}}</p>{{/each}}
+    </div>
+   </section>
+   <section data-gm-panel="tools" {{#unless tools}}hidden{{/unless}}>
+    <div class="eld-strip"><h3>{{localize "ELD.gm.tools"}}</h3><div class="eld-gm-action-grid">
+     <button type="button" data-gm-macro="catalog"><i class="fa-solid fa-book"></i> {{localize "ELD.gm.installCatalog"}}</button>
+     <button type="button" data-gm="session"><i class="fa-solid fa-rotate"></i> {{localize "ELD.gm.session"}}</button>
+     <button type="button" data-gm="mystery"><i class="fa-solid fa-coins"></i> {{localize "ELD.gm.mystery"}}</button>
+    </div></div>
+   </section>
+  </main>
+ </div>
 </div>

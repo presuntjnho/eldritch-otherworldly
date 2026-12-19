@@ -4,6 +4,7 @@ import {L,tr,warn} from "./ui.mjs";
 export const CATALOG_VERSION=1;
 export const MACROS=[
  ["central","Central do Mestre","GM console","icons/svg/eye.svg"],
+ ["createInvestigator","Gerar investigador","Create investigator","icons/svg/mystery-man.svg"],
  ["doom","Contador de Perdição","Doom counter","icons/svg/skull.svg"],
  ["request","Solicitar teste","Request test","icons/svg/d20.svg"],
  ["damage","Aplicar Dano / Horror","Apply Harm / Horror","icons/svg/blood.svg"],
@@ -22,7 +23,7 @@ let provisionPromise;
 export async function provisionCatalog({force=false}={}){
  if(!game.user.isGM||game.users.activeGM?.id&&game.users.activeGM.id!==game.user.id)return;
  if(provisionPromise)return provisionPromise;
- if(!force&&game.settings.get(ID,"catalogVersion")>=CATALOG_VERSION)return;
+ if(!force&&game.settings.get(ID,"catalogVersion")>=CATALOG_VERSION)return provisionMacros();
  provisionPromise=(async()=>{
   const pt=game.i18n.lang?.startsWith("pt"),compendium=foundry.documents.collections.CompendiumCollection;
   let created=0,errors=[];

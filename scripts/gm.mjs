@@ -52,29 +52,47 @@ export function registerSockets(callback){
   if(data.op==="request"){const sender=game.users.get(data.user);if(!sender?.isGM)return;const actor=await (foundry.utils.fromUuid ?? globalThis.fromUuid)(data.actorUuid);if(!game.user.isGM&&data.targetUser===game.user.id&&actor?.isOwner)callback(actor,data.key,data.options);}
  });
 }
+export const GM_TABS=[["overview","overview","fa-gauge-high"],["actors","investigators","fa-users"],["tracks","tracks","fa-hourglass-half"],["tools","tools","fa-toolbox"]];
 export class GMPanel extends foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.api.ApplicationV2){
- static DEFAULT_OPTIONS={id:"eldritch-gm",classes:["eldritch","eldritch-gm"],window:{title:"Eldritch • GM",resizable:true},position:{width:620,height:700}};
- static PARTS={main:{template:`systems/${ID}/templates/gm.hbs`}};
- async _prepareContext(options){return {...await super._prepareContext(options),s:state(),clocks:state().clocks.map(c=>({...c,segments:Array.from({length:c.max},(_,i)=>({filled:i<c.value}))})),actors:game.actors.map(a=>({id:a.id,name:a.name})),isGM:game.user.isGM};}
- async _onRender(context,options){await super._onRender(context,options);this.element.onclick=safe(async e=>{
-  const b=e.target.closest("[data-gm]");if(!b)return;
-  const act=b.dataset.gm;
-  if(!game.user.isGM)return;
-  if(act==="capacity"){const p=await ask(L("gm.capacity"),input("amount",state().capacity,1,30,L("gm.capacity")));if(p)await changeTable("setCapacity",p);}
-  if(act==="clockAdd"){const p=await ask(L("gm.clock"),`<div class="eld-form"><label>${L("gm.clock")}<input name="name" required></label>${input("max",4,2,30,L("gm.segments"))}<label>${L("gm.kind")}${select("kind",[["normal",L("gm.normal")],["doom",L("gm.doom")],["countdown",L("gm.countdown")]],"normal")}</label></div>`);if(p?.name)await changeTable(act,p);}
-  if(["doomAdd","doomSpend","teamAdd","teamSpend","teamReset"].includes(act))await changeTable(act,{amount:1});
-  if(act==="clockStep")await changeTable(act,{id:b.dataset.id,step:Number(b.dataset.step)});
-  if(act==="clockRemove")await changeTable(act,{id:b.dataset.id});
-  if(act==="request"){const a=game.actors.get(this.element.querySelector("[name=requestActor]").value);if(a)await game.eldritch.requestTest(a);}
-  if(act==="damage"){const a=game.actors.get(this.element.querySelector("[name=requestActor]").value);if(a)await game.eldritch.damageDialog(a);}
-  if(act==="darkness"){const a=game.actors.get(this.element.querySelector("[name=requestActor]").value);if(a){if(a.system.darknessRevealed){await a.update({"system.darknessRevealed":false});}else if(a.system.gmReveals<2&&await changeTable("doomSpend",{amount:1+a.system.gmReveals})){await a.update({"system.darknessRevealed":true,"system.gmReveals":a.system.gmReveals+1});}}}
-  if(act==="table")await game.eldritch.tableDialog(game.actors.get(this.element.querySelector("[name=requestActor]").value));
-  if(act==="compendia")await game.eldritch.createCompendia();
-  if(act==="swap")await game.eldritch.swapInitiative();
-  if(act==="session"){await changeTable("teamReset");for(const a of game.actors.filter(a=>a.type==="investigator")){await a.update({"system.usedBackground":false,"system.usedMotivation":false,"system.usedFocus":false,"system.usedMemento":false,"system.gmReveals":0});for(const i of a.items.filter(i=>i.system.perSession||i.system.key==="faith"))await i.update({"system.used":false});}await notice(L("gm.session"),tr("Session resources refreshed.","Recursos de sessão restaurados."));}
-  if(act==="mystery"){for(const a of game.actors.filter(a=>a.type==="investigator"))await a.update({"system.capital":capitalFor(a.system.wealth)});await notice(L("gm.mystery"),tr("Capital refreshed. Roll long-term checks before clearing break counters.","Capital restaurado. Faça testes de sequelas antes de zerar rupturas."));}
-  this.render();
- });}
+ static DEFAULT_OPTIONS={id:"eldritch-gm",classes:["eldritch","eldritch-gm"],window:{title:"Eldritch • GM",resizable:true},position:{width:810,height:690}};
+ static PARTS={main:{template:`systems/${ID}/templates/gm.hbs`,scrollable:[".eld-body"]}};
+ currentTab="overview";
+ selectedActorId=null;
+ async _prepareContext(options){
+  const s=state(),actors=game.actors.map(a=>({id:a.id,name:a.name})).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!actors.some(a=>a.id===this.selectedActorId))this.selectedActorId=actors[0]?.id??null;
+  return {...await super._prepareContext(options),s,clocks:s.clocks.map(c=>({...c,segments:Array.from({length:c.max},(_,i)=>({filled:i<c.value}))})),actors:actors.map(a=>({...a,selected:a.id===this.selectedActorId})),hasActors:actors.length>0,isGM:game.user.isGM,
+   tabs:GM_TABS.map(([key,label,icon])=>({key,label:L("gm."+label),icon,active:key===this.currentTab})),overview:this.currentTab==="overview",actorPanel:this.currentTab==="actors",tracks:this.currentTab==="tracks",tools:this.currentTab==="tools"};
+ }
+ async _onRender(context,options){
+  await super._onRender(context,options);
+  this.element.querySelector("[name=requestActor]")?.addEventListener("change",e=>{this.selectedActorId=e.target.value;});
+  this.element.onclick=safe(async e=>{
+   const b=e.target.closest("[data-gm],[data-gm-tab],[data-gm-macro]");if(!b||!game.user.isGM||b.disabled)return;
+   e.preventDefault();
+   if(b.dataset.gmTab){
+    this.currentTab=b.dataset.gmTab;
+    this.element.querySelectorAll("nav [data-gm-tab]").forEach(el=>{el.classList.toggle("active",el.dataset.gmTab===this.currentTab);el.setAttribute("aria-selected",String(el.dataset.gmTab===this.currentTab));});
+    this.element.querySelectorAll("[data-gm-panel]").forEach(el=>{el.hidden=el.dataset.gmPanel!==this.currentTab;});
+    return;
+   }
+   if(b.dataset.gmMacro){
+    const action=b.dataset.gmMacro,actor=game.actors.get(this.selectedActorId);
+    const result=await game.eldritch.gmAction(action,actor);
+    if(action==="createInvestigator"&&result?.id){this.selectedActorId=result.id;this.currentTab="actors";this.render();}
+    return;
+   }
+   const act=b.dataset.gm;
+   if(act==="capacity"){const p=await ask(L("gm.capacity"),input("amount",state().capacity,1,30,L("gm.capacity")));if(p)await changeTable("setCapacity",p);}
+   if(act==="clockAdd"){const p=await ask(L("gm.clock"),`<div class="eld-form"><label>${L("gm.clock")}<input name="name" required></label>${input("max",4,2,30,L("gm.segments"))}<label>${L("gm.kind")}${select("kind",[["normal",L("gm.normal")],["doom",L("gm.doom")],["countdown",L("gm.countdown")]],"normal")}</label></div>`);if(p?.name)await changeTable(act,p);}
+   if(["doomAdd","doomSpend","teamAdd","teamSpend","teamReset"].includes(act))await changeTable(act,{amount:1});
+   if(act==="clockStep")await changeTable(act,{id:b.dataset.id,step:Number(b.dataset.step)});
+   if(act==="clockRemove")await changeTable(act,{id:b.dataset.id});
+   if(act==="session"){await changeTable("teamReset");for(const a of game.actors.filter(a=>a.type==="investigator")){await a.update({"system.usedBackground":false,"system.usedMotivation":false,"system.usedFocus":false,"system.usedMemento":false,"system.gmReveals":0});for(const i of a.items.filter(i=>i.system.perSession||i.system.key==="faith"))await i.update({"system.used":false});}await notice(L("gm.session"),tr("Session resources refreshed.","Recursos de sessão restaurados."));}
+   if(act==="mystery"){for(const a of game.actors.filter(a=>a.type==="investigator"))await a.update({"system.capital":capitalFor(a.system.wealth)});await notice(L("gm.mystery"),tr("Capital refreshed. Roll long-term checks before clearing break counters.","Capital restaurado. Faça testes de sequelas antes de zerar rupturas."));}
+   this.render();
+  });
+ }
 }
 
 export class DoomCounter extends foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.api.ApplicationV2){

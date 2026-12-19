@@ -52,12 +52,31 @@
 .eld-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:9px 14px;background:#141c2b;border-bottom:1px solid #4a536a;flex:none}
 .eld-toolbar.inner{padding:8px 0 0;background:none;border:0}
 .eld-team{margin-left:auto;color:var(--eld-green);font-weight:600;white-space:nowrap}
-.eld-tabs{display:flex;gap:0;padding:0 12px;flex-wrap:wrap;background:#1e2637;border-bottom:1px solid #74768f;flex:none}
-.eld-tabs button{flex:1;min-width:100px;line-height:1.15;min-height:44px;letter-spacing:.01em;border:0;border-radius:0;border-bottom:3px solid transparent;background:none;color:#d9d9e1;padding:7px 8px;font-size:12px}
-.eld-tabs button.active{border-bottom-color:#b1d1a6;background:#30394b;color:#eaf6df;font-weight:700}
+/* Sidebar navigation remains vertical, including compact windows. */
+.eld-sheet-layout{display:grid;grid-template-columns:168px minmax(0,1fr);flex:1;min-height:0;overflow:hidden}
+.eld-tabs{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:12px 8px;overflow-y:auto;background:linear-gradient(180deg,#232d40,#151d2e);border-right:1px solid #59647b;min-width:0;scrollbar-width:thin}
+.eld-tabs button{display:flex;align-items:center;justify-content:flex-start;gap:9px;flex:none;min-width:0;min-height:41px;line-height:1.2;text-align:left;white-space:normal;border:1px solid transparent;border-left:3px solid transparent;border-radius:5px;background:none;color:#d9d9e1;padding:8px 7px;font-size:12px}
+.eld-tabs button i{width:16px;flex:0 0 16px;text-align:center;color:#98aabf}
+.eld-tabs button span{min-width:0;overflow-wrap:anywhere}
+.eld-tabs button.active{border-color:#586d76;border-left-color:#b1d1a6;background:#303c4a;color:#eaf6df;font-weight:700}
+.eld-tabs button.active i{color:#b1d1a6}
+.eld-sheet-layout>.eld-body{min-width:0;width:100%;box-sizing:border-box}
+.eld-attribute-scroll{overflow-x:auto;min-width:0;padding-bottom:3px;scrollbar-width:thin}
 .eld-body,.eld-item-body{flex:1;min-height:0;overflow:auto;padding:16px 18px 25px;scrollbar-color:#69748e #131927}
 .eld-body [hidden]{display:none!important}
-.eld-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.eld-stat-grid{display:grid;gap:8px;margin-bottom:14px;align-items:stretch}
+.eld-stat-grid-human{grid-template-columns:repeat(4,minmax(152px,1fr))}
+.eld-stat-grid-creature{grid-template-columns:repeat(3,minmax(150px,1fr))}
+.eld-attribute-scroll .eld-stat{padding:10px 8px}
+.eld-attribute-scroll .eld-stat-heading{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:5px}
+.eld-attribute-scroll .eld-stat-heading .eld-stat-title{font-size:16px;text-align:center;justify-content:center;width:100%;min-width:0;overflow-wrap:anywhere}
+.eld-attribute-scroll .eld-skill{gap:4px}
+.eld-attribute-scroll .eld-skill button:first-child{gap:3px;padding:4px 0;min-height:29px;font-size:11px}
+.eld-attribute-scroll .eld-skill button:first-child span{overflow-wrap:anywhere}
+.eld-attribute-scroll .eld-skill input{width:29px;min-width:29px;flex:0 0 29px}
+.eld-attribute-scroll .eld-skill .eld-xp{width:22px;flex:0 0 22px}
+.eld-attribute-scroll .eld-skill i{display:none}
+
 .eld-stat{border:1px solid #4d5971;border-radius:7px;background:linear-gradient(160deg,#303a51,#202739 42%);padding:11px 13px;box-shadow:0 2px 5px #070a183a;min-width:0}
 .eld-stat-heading{display:flex;align-items:center;justify-content:space-between;padding:0 0 8px;border-bottom:1px solid #59667d;margin-bottom:6px;gap:8px}
 .eld-stat-heading input{width:49px;height:33px;font-size:19px;background:#111827;border-color:#8b9aaa;color:#ebebd0;font-weight:700}
@@ -116,11 +135,11 @@
 .eld-meta{font-size:10px;color:#c5c9d7;margin:6px 0;line-height:1.4}
 .eld-card-actions{display:flex;flex-wrap:wrap;gap:5px}
 .eld-card-actions button{flex:1 1 auto;min-height:28px;font-size:11px;padding:5px}
-@media(max-width:660px){.eld-header{gap:10px;padding:12px}.eld-portrait-wrap{flex-basis:85px}.eld-portrait{width:85px;height:85px}.eld-resources{grid-template-columns:repeat(2,minmax(0,1fr))}.eld-stat-grid{grid-template-columns:1fr}.eld-conditions{grid-template-columns:repeat(2,minmax(0,1fr))}.eld-toolbar{padding:7px}.eld-tabs button{min-width:84px}.eld-body{padding:9px}.eld-portrait-wrap{align-self:flex-start}}
+@media(max-width:660px){.eld-header{gap:10px;padding:12px}.eld-portrait-wrap{flex-basis:85px}.eld-portrait{width:85px;height:85px}.eld-resources{grid-template-columns:repeat(2,minmax(0,1fr))}.eld-conditions{grid-template-columns:repeat(2,minmax(0,1fr))}.eld-toolbar{padding:7px}.eld-sheet-layout{grid-template-columns:128px minmax(0,1fr)}.eld-tabs{padding:8px 5px}.eld-tabs button{font-size:11px;gap:5px;min-width:0;padding:7px 5px}.eld-body{padding:9px}.eld-portrait-wrap{align-self:flex-start}}
 
 .eld-token-img{width:28px;height:28px;object-fit:cover;border-radius:50%;border:1px solid var(--eld-copper);cursor:pointer;background:var(--eld-night)}
 
-@container eldsheet (max-width:660px){.eld-header{gap:10px;padding:12px}.eld-portrait-wrap{flex-basis:85px}.eld-portrait{width:85px;height:85px}.eld-resources{grid-template-columns:repeat(2,minmax(0,1fr))}.eld-stat-grid{grid-template-columns:1fr}.eld-conditions{grid-template-columns:repeat(2,minmax(0,1fr))}.eld-toolbar{padding:7px}.eld-tabs button{min-width:84px}.eld-body{padding:9px}.eld-portrait-wrap{align-self:flex-start}}
+@container eldsheet (max-width:660px){.eld-header{gap:10px;padding:12px}.eld-portrait-wrap{flex-basis:85px}.eld-portrait{width:85px;height:85px}.eld-resources{grid-template-columns:repeat(2,minmax(0,1fr))}.eld-conditions{grid-template-columns:repeat(2,minmax(0,1fr))}.eld-toolbar{padding:7px}.eld-sheet-layout{grid-template-columns:128px minmax(0,1fr)}.eld-tabs{padding:8px 5px}.eld-tabs button{font-size:11px;gap:5px;min-width:0;padding:7px 5px}.eld-body{padding:9px}.eld-portrait-wrap{align-self:flex-start}}
 
 /* Foundry v14 controls: leave header button/icon font to the core. */
 .eld-root label:has(>input[type=checkbox]),.eldritch-dialog label:has(>input[type=checkbox]){
@@ -151,3 +170,19 @@
 .eld-doom-widget strong{font-family:var(--eld-head);font-size:19px}
 .eld-doom-widget .eld-counter{margin:0;font-size:32px;color:#e8a0a4;min-width:52px;text-align:center}
 .eld-doom-widget button{min-width:34px;font-size:20px}
+
+.eld-gm-layout{grid-template-columns:150px minmax(0,1fr)}
+.eld-gm-layout .eld-stat>button{width:100%}
+.eld-gm-layout .eld-body{padding:12px}
+.eld-gm-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+.eld-gm-action-grid button{text-align:left;display:flex;align-items:center;gap:8px;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.eld-gm-action-grid button i{color:#b1cbb1;flex:none}
+.eld-gm-create{margin-bottom:12px;width:100%;text-align:center;justify-content:center;min-height:42px;background:#305748!important;border-color:#92b09a!important;color:#eaf5df!important;font-weight:700}
+.eld-creator-budget{padding:9px;background:#161e2d;border:1px solid #596b77;border-radius:5px;display:flex;gap:15px;justify-content:space-between;flex-wrap:wrap;margin-bottom:7px;color:#cbdcc4}
+.eld-creator-budget.invalid{border-color:#cf8d82;color:#ffd0c6}
+.eld-creator-skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px}
+.eld-creator-skills label{margin:0}
+.eld-creator-skills input{width:100%}
+.eld-creator-help{font-size:12px;color:#d6d8dd;line-height:1.4}
+
+.eld-creator-form{max-height:min(70vh,650px);overflow:auto;padding:4px;scrollbar-width:thin}

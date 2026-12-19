@@ -6,15 +6,16 @@ const {api,sheets}=foundry.applications;
 import {wireNumericControls} from "./numeric.mjs";
 import {CATALOG} from "./catalog.mjs";
 const tpl=(name)=>`systems/${ID}/templates/${name}.hbs`;
-const itemTypes=type=>({
- investigator:[["identity",[]],["talents",["talent","contact","ability"]],["gear",["weapon","armor","gear"]],["magic",["spell","ritual","artifact"]],["conditions",["fear","injury","trauma","gift","debt"]],["notes",[]]],
- npc:[["identity",[]],["abilities",["ability","talent","contact"]],["doom",["ability"]],["gear",["weapon","armor","gear"]],["magic",["spell","ritual","artifact"]],["conditions",["fear","injury","trauma","gift","debt"]],["notes",[]]],
+export const itemTypes=type=>({
+ investigator:[["identity",[]],["talents",["talent","contact","ability"]],["attacks",["weapon"]],["gear",["armor","gear"]],["magic",["spell","ritual","artifact"]],["conditions",["fear","injury","trauma","gift","debt"]],["notes",[]]],
+ npc:[["identity",[]],["abilities",["ability","talent","contact"]],["attacks",["weapon"]],["doom",["ability"]],["gear",["armor","gear"]],["magic",["spell","ritual","artifact"]],["conditions",["fear","injury","trauma","gift","debt"]],["notes",[]]],
  creature:[["traits",["ability"]],["attacks",["weapon"]],["doom",["ability"]],["magic",["spell","ritual","artifact"]],["conditions",["injury","fear","gift"]],["notes",[]]]
 }[type]);
 const typeIcons={weapon:"fa-crosshairs",armor:"fa-shield-halved",gear:"fa-box",talent:"fa-star",spell:"fa-wand-sparkles",ritual:"fa-circle-nodes",artifact:"fa-gem",contact:"fa-address-book",ability:"fa-bolt",injury:"fa-bandage",trauma:"fa-brain",gift:"fa-eye",debt:"fa-file-invoice",fear:"fa-ghost"};
 const legacyTalentKeys=["strong","agile","clever","empathetic","lucky","toughBody","strongMind","engineer","healer","martialArtist","intimidate","resolve","magicalAffinity","magicalFortitude","defensive","marksman","eldritchLore","silverTongued","hardened","nervesOfSteel","faith","pugilist","quickDraw","fleetOfFoot","eldritchFavour","psychologist","herbalist","battleHardened"];
 const talentKeys=[...new Set([...legacyTalentKeys,...CATALOG.find(x=>x[0]==="talents")[4].map(t=>t.system.key)])];
-const makeTab=(key,active)=>({key,label:L("tabs."+key),active:key===active});
+const tabIcons={stats:"fa-chart-simple",identity:"fa-id-card",talents:"fa-star",abilities:"fa-bolt",attacks:"fa-crosshairs",gear:"fa-box",magic:"fa-wand-sparkles",conditions:"fa-heart-pulse",notes:"fa-note-sticky",traits:"fa-paw",doom:"fa-skull"};
+const makeTab=(key,active)=>({key,label:L("tabs."+key),icon:tabIcons[key],active:key===active});
 function itemsBy(actor,types,tab){
  return types.map(type=>({type,label:label(type),icon:typeIcons[type],items:actor.items.filter(i=>i.type===type&&(!["creature","npc"].includes(actor.type)||type!=="ability"||(tab==="doom"?i.system.doom>0:i.system.doom===0))).sort((a,b)=>a.sort-b.sort).map(i=>({
  id:i.id,name:i.name,img:i.img,system:i.system,type:i.type,icon:typeIcons[type],rollable:["weapon","spell","ritual","ability"].includes(i.type),
@@ -23,14 +24,14 @@ function itemsBy(actor,types,tab){
  }))}));
 }
 export class EldritchActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSheetV2){
- static DEFAULT_OPTIONS={actions:{editImage: function(){if(this.document.isOwner)return tokenize(this.document);}},classes:["eldritch","eldritch-sheet"],position:{width:850,height:800},window:{resizable:true},form:{submitOnChange:true,closeOnSubmit:false}};
+ static DEFAULT_OPTIONS={actions:{editImage: function(){if(this.document.isOwner)return tokenize(this.document);}},classes:["eldritch","eldritch-sheet"],position:{width:1120,height:790},window:{resizable:true},form:{submitOnChange:true,closeOnSubmit:false}};
  static PARTS={main:{template:tpl("actor"),scrollable:[".eld-body"]}};
  currentTab="stats";
  async _prepareContext(options){
   const ctx=await super._prepareContext(options),a=this.document,s=a.system,creature=a.type==="creature",pc=a.type==="investigator";
   const tabs=["stats",...itemTypes(a.type).map(x=>x[0])].map(k=>makeTab(k,this.currentTab));
   const attributes=(creature?CREATURES:Object.keys(ATTRS)).map(k=>({key:k,label:label(k),value:s.attributes[k],max:creature?100:20,skills:creature?[]:ATTRS[k].map(sk=>({key:sk,label:label(sk),value:s.skills[sk]}))}));
-  const groups=itemTypes(a.type).map(([key,types])=>({...makeTab(key,this.currentTab),groups:itemsBy(a,types,key),identity:key==="identity",notes:key==="notes",conditions:key==="conditions",traits:key==="traits",gear:key==="gear",magic:key==="magic"}));
+  const groups=itemTypes(a.type).map(([key,types])=>({...makeTab(key,this.currentTab),groups:itemsBy(a,types,key),identity:key==="identity",notes:key==="notes",conditions:key==="conditions",traits:key==="traits",gear:key==="gear",attacks:key==="attacks",magic:key==="magic"}));
   const colors={body:"body",mind:"mind"};
   return {...ctx,a,s,pc,creature,human:!creature,tabs,attributes,groups,statsActive:this.currentTab==="stats",portrait:a.img,token:a.prototypeToken.texture.src,
    resources:(creature?["body"]:["body","mind"]).map(k=>({key:k,label:label(k),value:s[k].value,max:s[k].max,pct:Math.min(100,100*s[k].value/s[k].max),color:colors[k]})),
