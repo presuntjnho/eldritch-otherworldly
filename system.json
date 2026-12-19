@@ -1,0 +1,84 @@
+{
+  "id": "eldritch-otherworldly",
+  "title": "Eldritch | An Otherworldly VTT",
+  "description": "Unofficial, free tabletop companion for Eldritch: An Otherworldly RPG (Core Rules v1.2).",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.365",
+    "maximum": "14"
+  },
+  "authors": [
+    {
+      "name": "Mestre Presuntjnho",
+      "url": "https://github.com/presuntjnho"
+    }
+  ],
+  "esmodules": [
+    "scripts/system.mjs"
+  ],
+  "styles": [
+    "styles/eldritch.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
+      "lang": "pt-BR",
+      "name": "Português (Brasil)",
+      "path": "lang/pt-BR.json"
+    }
+  ],
+  "documentTypes": {
+    "Actor": {
+      "investigator": {},
+      "npc": {},
+      "creature": {}
+    },
+    "Item": {
+      "weapon": {},
+      "armor": {},
+      "gear": {},
+      "talent": {},
+      "spell": {},
+      "ritual": {},
+      "artifact": {},
+      "contact": {},
+      "ability": {},
+      "injury": {},
+      "trauma": {},
+      "gift": {},
+      "debt": {},
+      "fear": {}
+    }
+  },
+  "grid": {
+    "distance": 1,
+    "units": "zones"
+  },
+  "primaryTokenAttribute": "body",
+  "secondaryTokenAttribute": "mind",
+  "socket": true,
+  "relationships": {
+    "recommends": [
+      {
+        "id": "dice-so-nice",
+        "type": "module"
+      },
+      {
+        "id": "vtta-tokenizer",
+        "type": "module"
+      },
+      {
+        "id": "foundry-quick-upload",
+        "type": "module"
+      }
+    ]
+  },
+  "url": "https://github.com/presuntjnho/eldritch-otherworldly",
+  "manifest": "https://raw.githubusercontent.com/presuntjnho/eldritch-otherworldly/main/system.json",
+  "download": "https://raw.githubusercontent.com/presuntjnho/eldritch-otherworldly/main/releases/0.1.0/eldritch-otherworldly.zip"
+}

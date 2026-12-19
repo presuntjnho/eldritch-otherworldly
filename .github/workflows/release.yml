@@ -1,0 +1,44 @@
+name: Release Foundry package
+on:
+  push:
+    branches: ["main"]
+    paths: ["system.json", ".github/workflows/release.yml"]
+    tags:
+      - "v*"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm run check && npm test
+      - name: Build package
+        shell: bash
+        run: |
+          set -eu
+          VERSION=$(node -p "require('./system.json').version")
+          test "$VERSION" = "$(node -p "require('./package.json').version")"
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then
+            test "${GITHUB_REF_NAME}" = "v$VERSION"
+          fi
+          mkdir -p dist
+          zip -q -r dist/eldritch-otherworldly.zip system.json scripts styles templates lang README.md NOTICE.md LICENSE
+          cp system.json dist/system.json
+          unzip -tq dist/eldritch-otherworldly.zip
+          echo "TAG=v$VERSION" >> "$GITHUB_ENV"
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -eu
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/system.json dist/eldritch-otherworldly.zip --clobber
+          else
+            gh release create "$TAG" dist/system.json dist/eldritch-otherworldly.zip --target "$GITHUB_SHA" --title "Eldritch VTT $TAG" --notes "Experimental build targeting Foundry VTT 14.365. See README and validation checklist." --latest
+          fi

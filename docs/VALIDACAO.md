@@ -1,0 +1,33 @@
+# Homologação 0.1.0 — Foundry VTT 14.365
+
+Estado desta versão: testes automatizados de lógica e registro em API simulada executados. Não equivale a uma execução real do Foundry. Use um mundo exclusivamente de teste.
+
+## Cenários essenciais
+
+- [ ] Iniciar um mundo novo; verificar o console do navegador (F12) e se não há erros referentes ao sistema.
+- [ ] Criar um ator de cada tipo. Editar campos, alternar abas, redimensionar as janelas e reabrir o ator para verificar persistência.
+- [ ] Criar itens de cada tipo, arrastar da barra lateral, equipar, editar e excluir. Conferir carga, armadura, munição, atributos derivados, Corpo/Mente, talento, recursos de token.
+- [ ] Rolar atributo e perícia, com pool de zero, um ou vários dados; conferir seis como sucesso e dificuldade/oposição.
+- [ ] Forçar uma seleção de dados que não sejam seis, manter sucessos, conferir Perdição, Foco, Sorte e limite de novas tentativas; finalizar a mensagem.
+- [ ] Em duas sessões de navegador (Mestre e Jogador), testar pedido de teste e gasto de recurso compartilhado. Conferir mensagens públicas, privadas e cegas; jogador não deve acessar dados do mestre.
+- [ ] Combate com pelo menos três atores: rolar D66, ordenar ascendente, testar nova iniciativa em empate; em configuração alternativa, conferir valores únicos de 1–10, troca no início de combate, ações por rodada.
+- [ ] Rolar ataque e defesa; testar alcance, cobertura, armadura, dano, horror, quebra de Corpo/Mente, recuperação, munição, condições, D66, magia, rituais e custos.
+- [ ] Testar Central do Mestre: Perdição, dados de equipe, progressos, contagem regressiva, trevas, solicitação de teste, reset de sessão e compêndios vazios.
+- [ ] Ativar Dice So Nice em versão compatível com Foundry 14.365; visualizar os três estilos e conferir a face de sucesso. Rolar novamente sem o módulo.
+- [ ] Ativar Tokenizer; clicar no retrato de ator e confirmar a abertura e gravação de retrato/token. Desativar e verificar fallback do seletor nativo.
+- [ ] Ativar Quick Upload; confirmar upload de retrato e textura de token na ficha. Conferir permissões/pastas de upload e as versões dos módulos.
+- [ ] Alterar o idioma de Português para English; conferir campos, diálogos e cartões. Rever traduções conforme a terminologia escolhida para a mesa.
+
+## Limites atuais
+
+As regras de resolução mais frequentes têm suporte por código, mas determinadas consequências narrativas, tabelas e exceções exigem adjudicação manual. O mestre deve conferir os resultados com o livro, especialmente regras opcionais, ferimentos complexos, efeitos de feitiços e artefatos. As tabelas de referência não são reproduções integrais do livro.
+
+Não foram verificadas as versões atuais dos três módulos mediante instalação real. Não publique como estável antes de concluir a homologação. Durante a validação, faça backup do mundo antes de cada atualização.
+
+## Publicação
+
+1. Usar o repositório público `presuntjnho/eldritch-otherworldly`.
+2. Enviar o conteúdo deste diretório para a branch principal, inclusive a pasta oculta `.github`.
+3. Conferir todos os links do manifesto e conceder ao GitHub Actions a permissão de escrita necessária para criação de releases.
+4. Atualizar o manifesto e o ZIP versionado no repositório, criar tag correspondente à versão ou acionar o workflow **Release Foundry package**.
+5. Confirmar que o manifesto bruto e o ZIP versionado são acessíveis publicamente e que o campo Manifest URL permite instalar o sistema em um Foundry limpo. Se o workflow executar, conferir os assets da GitHub Release.
